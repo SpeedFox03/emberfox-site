@@ -1,0 +1,37 @@
+<!-- Run synchronously in the head: consent must be set before either container loads. -->
+<script is:inline data-google-tag-manager>
+  (() => {
+    let choice = { analytics: false, marketing: false, expires: 0 };
+    try {
+      const stored = JSON.parse(localStorage.getItem('enkotech-consent-v1') || 'null');
+      if (stored && typeof stored.expires === 'number' && Number.isFinite(stored.expires) && stored.expires > Date.now() && typeof stored.analytics === 'boolean' && typeof stored.marketing === 'boolean') {
+        choice = { analytics: stored.analytics, marketing: stored.marketing, expires: stored.expires };
+      }
+    } catch { /* Keep consent denied when storage is unavailable or invalid. */ }
+    window.enkotechConsent = choice;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', {
+      analytics_storage: 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+    });
+    window.gtag('set', 'ads_data_redaction', true);
+    if (choice.expires) {
+      window.gtag('consent', 'update', {
+        analytics_storage: choice.analytics ? 'granted' : 'denied',
+        ad_storage: choice.marketing ? 'granted' : 'denied',
+        ad_user_data: choice.marketing ? 'granted' : 'denied',
+        ad_personalization: choice.marketing ? 'granted' : 'denied',
+      });
+    }
+    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    for (const id of ['GTM-TVHL3SZ2', 'GTM-P32K4HZS']) {
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtm.js?id=${id}`;
+      document.head.append(script);
+    }
+  })();
+</script>

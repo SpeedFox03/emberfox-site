@@ -20,6 +20,16 @@ function run(window, path) {
   source = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
   window.eval(`(function(){${path.includes('configurator') ? 'const { offers, calculateQuote } = window.__pricing;' : ''}\n${source}\n})()`);
 }
+function runTagManager(window) {
+  const bootstrap = window.document.head.querySelector('script[data-google-tag-manager]');
+  assert.ok(bootstrap, 'GTM bootstrap must be in the head');
+  assert.equal(bootstrap.hasAttribute('type'), false, 'GTM bootstrap must run synchronously');
+  window.eval(bootstrap.textContent);
+}
+function lastConsent(window) {
+  return Array.from(window.dataLayer).filter(item => item[0] === 'consent').at(-1)[2];
+}
+const deniedConsent = { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
 test('configurator switches billing, retains recurring option costs and restores shared selections', t => {
   const window = setup(t, 'https://enkotech.be/Sites-web?plan=site&billing=purchase&quantity=2&options=blog#configurateur');
   run(window, 'src/scripts/configurator.ts'); const document = window.document;
@@ -60,19 +70,36 @@ test('submission sends option identifiers, displays server totals and prevents r
   form.dispatchEvent(new window.Event('submit', { cancelable: true })); await new Promise(setImmediate);
   assert.equal(sent.length, 1);
 });
-test('privacy blocks all Google loaders before consent and after refusal', t => {
-  const window = setup(t); run(window, 'src/scripts/privacy.ts');
+test('GTM loads before the banner with consent denied and stays denied after refusal', t => {
+  const window = setup(t);
+  const loads = [];
+  const append = window.document.head.append.bind(window.document.head);
+  window.document.head.append = script => {
+    loads.push({ src: script.src, consent: lastConsent(window), events: Array.from(window.dataLayer) });
+    append(script);
+  };
+  runTagManager(window);
+  assert.equal(loads.length, 2);
+  assert.deepEqual(loads.map(load => new URL(load.src).searchParams.get('id')), ['GTM-TVHL3SZ2', 'GTM-P32K4HZS']);
+  for (const load of loads) {
+    assert.deepEqual({ ...load.consent }, deniedConsent);
+    assert.ok(load.events.some(item => item.event === 'gtm.js' && typeof item['gtm.start'] === 'number'));
+    assert.ok(load.events.some(item => item[0] === 'set' && item[1] === 'ads_data_redaction' && item[2] === true));
+  }
+  run(window, 'src/scripts/privacy.ts');
   const document = window.document;
-  assert.equal(document.querySelectorAll('script[src*="googletagmanager"]').length, 0);
+  assert.equal(document.querySelectorAll('script[src*="googletagmanager"]').length, 2);
   assert.equal(document.getElementById('cookiePanel').hidden, false);
   document.querySelector('[data-consent="reject"]').click();
-  assert.equal(document.querySelectorAll('script[src*="googletagmanager"]').length, 0);
+  assert.equal(document.querySelectorAll('script[src*="googletagmanager"]').length, 2);
+  assert.deepEqual({ ...lastConsent(window) }, deniedConsent);
+  assert.equal(document.getElementById('cookiePanel').hidden, true);
   assert.equal(JSON.parse(window.localStorage.getItem('enkotech-consent-v1')).analytics, false);
   window.enkotechTrack('generate_lead', { source: 'test' });
   assert.ok(!window.dataLayer.some(item => item.event === 'generate_lead'));
 });
-test('granular Google consent loads each container once and keeps advertising denied', t => {
-  const window = setup(t); run(window, 'src/scripts/privacy.ts'); const document = window.document;
+test('granular Google consent updates existing containers once and keeps advertising denied', t => {
+  const window = setup(t); runTagManager(window); run(window, 'src/scripts/privacy.ts'); const document = window.document;
   document.querySelector('[data-consent="customize"]').click();
   document.getElementById('consentAnalytics').checked = true;
   document.querySelector('[data-consent="save"]').click();
@@ -82,6 +109,68 @@ test('granular Google consent loads each container once and keeps advertising de
   assert.ok(window.dataLayer.some(item => item[0] === 'consent' && item[1] === 'update' && item[2].analytics_storage === 'granted' && item[2].ad_storage === 'denied'));
   document.querySelector('[data-cookie-settings]').click(); document.querySelector('[data-consent="save"]').click();
   assert.equal(document.querySelectorAll('script[src*="googletagmanager"]').length, 2);
+});
+
+test('accepting all grants all four consents without adding loaders', t => {
+  const window = setup(t); runTagManager(window); run(window, 'src/scripts/privacy.ts');
+  window.document.querySelector('[data-consent="accept"]').click();
+  assert.deepEqual({ ...lastConsent(window) }, Object.fromEntries(Object.keys(deniedConsent).map(key => [key, 'granted'])));
+  assert.equal(window.document.querySelectorAll('script[src*="googletagmanager"]').length, 2);
+});
+
+test('saved consent is restored before GTM startup and is not reset by the banner', t => {
+  for (const choice of [{ analytics: true, marketing: false }, { analytics: false, marketing: true }, { analytics: false, marketing: false }, { analytics: true, marketing: true }]) {
+    const window = setup(t);
+    window.localStorage.setItem('enkotech-consent-v1', JSON.stringify({ ...choice, expires: Date.now() + 60_000 }));
+    runTagManager(window);
+    const commands = Array.from(window.dataLayer);
+    assert.equal(commands[0][1], 'default');
+    assert.deepEqual({ ...commands[0][2] }, deniedConsent);
+    const updateIndex = commands.findIndex(item => item[0] === 'consent' && item[1] === 'update');
+    assert.ok(updateIndex < commands.findIndex(item => item.event === 'gtm.js'));
+    assert.deepEqual({ ...lastConsent(window) }, {
+      analytics_storage: choice.analytics ? 'granted' : 'denied',
+      ad_storage: choice.marketing ? 'granted' : 'denied',
+      ad_user_data: choice.marketing ? 'granted' : 'denied',
+      ad_personalization: choice.marketing ? 'granted' : 'denied',
+    });
+    const count = window.dataLayer.length;
+    run(window, 'src/scripts/privacy.ts');
+    assert.equal(window.dataLayer.length, count);
+    assert.equal(window.document.getElementById('cookiePanel').hidden, true);
+  }
+});
+
+test('expired, malformed or unavailable consent storage keeps GTM denied and shows the banner', t => {
+  for (const stored of ['{', JSON.stringify({ analytics: true, marketing: true, expires: Date.now() - 1 }), JSON.stringify({ analytics: 'true', marketing: true, expires: Date.now() + 60_000 }), JSON.stringify({ analytics: true, marketing: true, expires: '9999999999999' }), null]) {
+    const window = setup(t);
+    if (stored === null) Object.defineProperty(window, 'localStorage', { get() { throw new Error('Storage unavailable'); } });
+    else window.localStorage.setItem('enkotech-consent-v1', stored);
+    runTagManager(window); run(window, 'src/scripts/privacy.ts');
+    assert.deepEqual({ ...lastConsent(window) }, deniedConsent);
+    assert.equal(window.document.querySelectorAll('script[src*="googletagmanager"]').length, 2);
+    assert.equal(window.document.getElementById('cookiePanel').hidden, false);
+    window.document.querySelector('[data-consent="reject"]').click();
+    assert.deepEqual({ ...lastConsent(window) }, deniedConsent);
+  }
+});
+
+test('withdrawing consent updates Google and removes measurement cookies', async t => {
+  const window = setup(t);
+  window.localStorage.setItem('enkotech-consent-v1', JSON.stringify({ analytics: true, marketing: true, expires: Date.now() + 60_000 }));
+  runTagManager(window); run(window, 'src/scripts/privacy.ts');
+  window.document.cookie = '_ga=test; path=/; domain=.enkotech.be';
+  window.document.cookie = '_gcl_au=test; path=/';
+  window.document.cookie = 'essential=keep; path=/';
+  window.document.querySelector('[data-cookie-settings]').click();
+  window.document.querySelector('[data-consent="reject"]').click();
+  assert.deepEqual({ ...lastConsent(window) }, deniedConsent);
+  // Happy DOM treats Max-Age=0 as expired only once the clock advances.
+  await new Promise(resolve => setTimeout(resolve, 5));
+  assert.doesNotMatch(window.document.cookie, /_ga=|_gcl_au=/);
+  assert.match(window.document.cookie, /essential=keep/);
+  window.enkotechTrack('generate_lead', { source: 'test' });
+  assert.ok(!window.dataLayer.some(item => item.event === 'generate_lead'));
 });
 test('built pages have working internal targets, metadata and native POST forms', t => {
   const all = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? all(join(dir, entry.name)) : [join(dir, entry.name)]);
@@ -95,6 +184,7 @@ test('built pages have working internal targets, metadata and native POST forms'
     assert.ok(document.querySelector('link[rel="canonical"]'), file);
     assert.ok(document.querySelector('meta[property="og:image"]'), file);
     assert.ok(document.querySelector('script[type="application/ld+json"]'), file);
+    assert.equal(document.head.querySelectorAll('script[data-google-tag-manager]').length, 1, file);
     assert.equal(document.querySelectorAll('script[src*="googletagmanager"]').length, 0, file);
     for (const form of document.querySelectorAll('form')) { assert.equal(form.method, 'post'); assert.ok(form.getAttribute('action')); }
     for (const img of document.querySelectorAll('img')) { assert.ok(img.hasAttribute('alt')); assert.ok(img.hasAttribute('width')); assert.ok(img.hasAttribute('height')); }

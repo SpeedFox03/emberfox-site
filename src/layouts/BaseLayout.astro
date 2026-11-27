@@ -4,6 +4,7 @@ import '@fontsource-variable/dm-sans/wght.css';
 import '@fontsource/bebas-neue/latin-400.css';
 import '@fontsource-variable/jetbrains-mono/wght.css';
 import CookieConsent from '../components/CookieConsent.astro';
+import GoogleTagManager from '../components/GoogleTagManager.astro';
 import { Image } from 'astro:assets';
 import logo from '../images/logo2.png';
 import EnvelopeLight from 'phosphor-astro/EnvelopeLight.astro';
@@ -45,6 +46,7 @@ const isServicesActive = services.some(s => currentPath === s.href);
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
+  <GoogleTagManager />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{pageTitle}</title>
   <link rel="canonical" href={canonical} />
