@@ -65,11 +65,13 @@ import PaperPlaneTiltLight from 'phosphor-astro/PaperPlaneTiltLight.astro';
           <input type="hidden" name="type" value="contact" />
           <div class="form-group">
             <label class="form-label mono-font" for="contactName">Votre nom</label>
-            <input type="text" class="form-input" id="contactName" name="name" autocomplete="name" maxlength="100" placeholder="Jean Dupont" required />
+            <input type="text" class="form-input" id="contactName" name="name" autocomplete="name" maxlength="100" placeholder="Jean Dupont" aria-describedby="contactNameError" required />
+            <p class="field-error" id="contactNameError" data-field-error="name" aria-live="polite" hidden></p>
           </div>
           <div class="form-group">
             <label class="form-label mono-font" for="contactEmail">Email</label>
-            <input type="email" class="form-input" id="contactEmail" name="email" autocomplete="email" maxlength="200" placeholder="jean@exemple.be" required />
+            <input type="email" class="form-input" id="contactEmail" name="email" autocomplete="email" maxlength="200" placeholder="jean@exemple.be" aria-describedby="contactEmailError" required />
+            <p class="field-error" id="contactEmailError" data-field-error="email" aria-live="polite" hidden></p>
           </div>
           <div class="form-group">
             <label class="form-label mono-font" for="contactService">Service souhaité</label>
@@ -201,6 +203,7 @@ import PaperPlaneTiltLight from 'phosphor-astro/PaperPlaneTiltLight.astro';
   clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
 }
 .form-input:focus { border-color: var(--ember-2); }
+.form-input[aria-invalid="true"] { border-color: #ff9b90; }
 .form-input::placeholder { color: var(--text-muted); }
 .form-select { cursor: pointer; }
 .form-select option { background: var(--dark-card); }
@@ -269,7 +272,9 @@ import PaperPlaneTiltLight from 'phosphor-astro/PaperPlaneTiltLight.astro';
 </style>
 
 <script>
+import { initContactValidation } from '../scripts/form-validation';
 const form = document.getElementById('contactForm') as HTMLFormElement | null;
+const validation = form ? initContactValidation(form) : null;
 const btn = form?.querySelector('button[type="submit"]') as HTMLButtonElement | null;
 const feedback = document.getElementById('formFeedback');
 const serviceSelect = form?.querySelector<HTMLSelectElement>('select[name="service"]');
@@ -287,7 +292,7 @@ form?.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!btn || sending) return;
 
-  if (!form.reportValidity()) return;
+  if (!validation?.validate()) return;
   const originalHtml = btn.innerHTML;
   sending = true;
   btn.disabled = true;
@@ -319,6 +324,7 @@ form?.addEventListener('submit', async (e) => {
       requestId = crypto.randomUUID();
       window.enkotechTrack?.('generate_lead', { source: 'contact' });
     } else {
+      validation.showErrors(result.fieldErrors);
       throw new Error(result.error || 'Impossible d’envoyer le message.');
     }
   } catch (error) {

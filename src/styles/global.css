@@ -343,6 +343,7 @@ a.btn-fire, a.btn-outline { min-height: 44px; }
 :focus-visible { outline: 2px solid var(--ember-3) !important; outline-offset: 4px; }
 section[id], h2[id] { scroll-margin-top: 7rem; }
 .form-reassurance { color: var(--text-secondary); font-size: .88rem; line-height: 1.7; }
+.field-error { display: block; color: #ff9b90; font-size: .875rem; line-height: 1.5; }
 @media (max-width: 768px) {
   .hero-orb { filter: blur(35px) !important; }
   .hero-scanline, .cursor-glow { display: none !important; }

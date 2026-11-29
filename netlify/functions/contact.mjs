@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { calculateQuote } from '../../src/data/web-offers.mjs';
+import { contactFieldErrors } from '../../src/data/contact-validation.mjs';
 
 export const config = {
   path: '/.netlify/functions/contact',
@@ -61,7 +62,9 @@ export default async function handler(request) {
   const email = typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : '';
   const message = typeof payload.message === 'string' ? payload.message.trim() : '';
   const service = typeof payload.service === 'string' ? payload.service.trim().slice(0, 100) : '';
-  if (!name || name.length > 100 || /[\r\n]/.test(name) || email.length > 200 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email) || message.length > 5000 || (type === 'contact' && !message)) return respond({ error: 'Merci de vérifier votre nom, votre email et votre message.' }, 400);
+  const fieldErrors = contactFieldErrors(name, email);
+  if (fieldErrors.name || fieldErrors.email) return respond({ error: Object.values(fieldErrors).filter(Boolean).join(' '), fieldErrors }, 400);
+  if (message.length > 5000 || (type === 'contact' && !message)) return respond({ error: !message ? 'Veuillez renseigner votre message.' : 'Votre message ne doit pas dépasser 5000 caractères.' }, 400);
   let quote = null;
   if (type === 'quote') {
     try { quote = calculateQuote(payload.quote); } catch (error) { return respond({ error: error.message }, 400); }

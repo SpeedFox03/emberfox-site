@@ -1,6 +1,8 @@
 import { offers, calculateQuote } from '../data/web-offers.mjs';
+import { initContactValidation } from './form-validation';
 const form = document.getElementById('quoteForm') as HTMLFormElement | null;
 if (form) {
+  const validation = initContactValidation(form);
   const storageKey = 'enkotech-configuration-v1';
   const euro = (n: number) => new Intl.NumberFormat('fr-BE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
   const value = (name: string) => form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value || '';
@@ -136,7 +138,7 @@ if (form) {
   let sending = false;
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (sending || submitted || !form.reportValidity()) return;
+    if (sending || submitted || !validation.validate()) return;
     sending = true; submit.disabled = true;
     const original = submit.innerHTML; submit.textContent = 'Envoi en cours…';
     feedback.classList.remove('visible', 'success', 'error');
@@ -145,7 +147,10 @@ if (form) {
     try {
       const response = await fetch(form.action, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, signal: AbortSignal.timeout(20000), body: JSON.stringify({ type: 'quote', requestId, name: fields.get('name'), email: fields.get('email'), message: fields.get('message'), website: fields.get('website'), quote }) });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || (response.status === 429 ? 'Trop de demandes rapprochées. Réessayez dans un instant.' : 'Envoi impossible. Réessayez ou écrivez à contact@enkotech.be.'));
+      if (!response.ok) {
+        validation.showErrors(result.fieldErrors);
+        throw new Error(result.error || (response.status === 429 ? 'Trop de demandes rapprochées. Réessayez dans un instant.' : 'Envoi impossible. Réessayez ou écrivez à contact@enkotech.be.'));
+      }
       if (result.quote) {
         text('summarySetup', euro(result.quote.setup)); text('summaryMonthly', euro(result.quote.monthly)); text('summaryYear', euro(result.quote.firstYear));
       }

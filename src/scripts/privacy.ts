@@ -7,7 +7,9 @@ const marketing = document.getElementById('consentMarketing') as HTMLInputElemen
 let choice: Consent = window.enkotechConsent;
 const consentValues = () => ({ analytics_storage: choice.analytics ? 'granted' : 'denied', ad_storage: choice.marketing ? 'granted' : 'denied', ad_user_data: choice.marketing ? 'granted' : 'denied', ad_personalization: choice.marketing ? 'granted' : 'denied' });
 window.enkotechTrack = (event, parameters = {}) => {
-  if (choice.analytics) window.dataLayer.push({ event, ...parameters });
+  // Successful submissions remain available to consent-aware Google tags.
+  // This does not grant analytics or advertising storage.
+  if (choice.analytics || event === 'generate_lead') window.dataLayer.push({ event, ...parameters });
 };
 function openPreferences() {
   analytics.checked = choice.analytics;

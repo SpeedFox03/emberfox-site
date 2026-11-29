@@ -25,6 +25,29 @@ test('pricing rejects invalid quantities and unknown plans/options', () => {
   const purchase = calculateQuote({ ...valid, billing: 'purchase', quantity: 2, options: ['blog'] });
   assert.equal(purchase.setup, 1550); assert.equal(purchase.monthly, 15); assert.equal(purchase.firstYear, 1730);
 });
+
+test('invalid contact fields return precise errors and never send email', async t => {
+  emailEnvironment(t);
+  const send = t.mock.method(globalThis, 'fetch', async () => { throw new Error('Invalid fields must not send'); });
+  const cases = [
+    [{ name: '   ' }, 'name', /renseigner votre nom/],
+    [{ name: 'x'.repeat(101) }, 'name', /100 caractères/],
+    [{ name: 'Nom\nTest' }, 'name', /une seule ligne/],
+    [{ email: '' }, 'email', /renseigner votre adresse email/],
+    [{ email: 'client@localhost' }, 'email', /adresse email valide/],
+    [{ email: 'x'.repeat(190) + '@exemple.test' }, 'email', /200 caractères/],
+  ];
+  for (const type of ['contact', 'quote']) {
+    for (const [fields, field, expected] of cases) {
+      const response = await handler(request({ ...contact, type, ...fields }));
+      assert.equal(response.status, 400);
+      const result = await response.json();
+      assert.match(result.fieldErrors[field], expected);
+      assert.match(result.error, expected);
+    }
+  }
+  assert.equal(send.mock.callCount(), 0);
+});
 test('server recalculates prices, escapes content and keeps retry idempotency', async t => {
   emailEnvironment(t);
   const deliveries = [];

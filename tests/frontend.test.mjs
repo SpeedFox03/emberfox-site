@@ -5,20 +5,26 @@ import { join } from 'node:path';
 import { Window } from 'happy-dom';
 import ts from 'typescript';
 import { offers, calculateQuote } from '../src/data/web-offers.mjs';
+import { contactFieldErrors } from '../src/data/contact-validation.mjs';
 
 function setup(t, url = 'https://enkotech.be/Sites-web') {
   const window = new Window({ url, settings: { disableJavaScriptFileLoading: true, disableCSSFileLoading: true, enableJavaScriptEvaluation: false } });
-  window.document.write(readFileSync('dist/Sites-web/index.html', 'utf8'));
+  window.document.write(readFileSync(join('dist', new URL(url).pathname, 'index.html'), 'utf8'));
   window.IntersectionObserver = class { observe() {} disconnect() {} };
   window.__pricing = { offers, calculateQuote };
   window.enkotechTrack = () => {};
+  window.__contactFieldErrors = contactFieldErrors;
+  window.__initContactValidation = run(window, 'src/scripts/form-validation.ts');
   t.after(() => window.happyDOM.close());
   return window;
 }
 function run(window, path) {
-  let source = readFileSync(path, 'utf8').replace(/^import .*;\s*$/gm, '').replace(/^export \{\};/gm, '');
+  let source = readFileSync(path, 'utf8');
+  if (path.endsWith('.astro')) source = source.match(/<script>([\s\S]*?)<\/script>/)[1];
+  source = source.replace(/^import .*;\s*$/gm, '').replace(/^export \{\};/gm, '').replace(/^export function /gm, 'function ');
   source = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
-  window.eval(`(function(){${path.includes('configurator') ? 'const { offers, calculateQuote } = window.__pricing;' : ''}\n${source}\n})()`);
+  const validation = path.endsWith('form-validation.ts') ? 'const contactFieldErrors = window.__contactFieldErrors;' : 'const initContactValidation = window.__initContactValidation;';
+  return window.eval(`(function(){${validation}${path.includes('configurator') ? 'const { offers, calculateQuote } = window.__pricing;' : ''}\n${source}\n${path.endsWith('form-validation.ts') ? 'return initContactValidation;' : ''}})()`);
 }
 function runTagManager(window) {
   const bootstrap = window.document.head.querySelector('script[data-google-tag-manager]');
@@ -96,7 +102,10 @@ test('GTM loads before the banner with consent denied and stays denied after ref
   assert.equal(document.getElementById('cookiePanel').hidden, true);
   assert.equal(JSON.parse(window.localStorage.getItem('enkotech-consent-v1')).analytics, false);
   window.enkotechTrack('generate_lead', { source: 'test' });
-  assert.ok(!window.dataLayer.some(item => item.event === 'generate_lead'));
+  assert.equal(window.dataLayer.filter(item => item.event === 'generate_lead').length, 1);
+  window.enkotechTrack('plan_select', { plan: 'site' });
+  assert.ok(!window.dataLayer.some(item => item.event === 'plan_select'));
+  assert.deepEqual({ ...lastConsent(window) }, deniedConsent);
 });
 test('granular Google consent updates existing containers once and keeps advertising denied', t => {
   const window = setup(t); runTagManager(window); run(window, 'src/scripts/privacy.ts'); const document = window.document;
@@ -170,8 +179,96 @@ test('withdrawing consent updates Google and removes measurement cookies', async
   assert.doesNotMatch(window.document.cookie, /_ga=|_gcl_au=/);
   assert.match(window.document.cookie, /essential=keep/);
   window.enkotechTrack('generate_lead', { source: 'test' });
-  assert.ok(!window.dataLayer.some(item => item.event === 'generate_lead'));
+  assert.equal(window.dataLayer.filter(item => item.event === 'generate_lead').length, 1);
+  window.enkotechTrack('form_error', { source: 'test' });
+  assert.ok(!window.dataLayer.some(item => item.event === 'form_error'));
+  assert.deepEqual({ ...lastConsent(window) }, deniedConsent);
 });
+
+const forms = [
+  { page: 'Contact', id: 'contactForm', script: 'src/pages/Contact.astro', source: 'contact' },
+  { page: 'Sites-web', id: 'quoteForm', script: 'src/scripts/configurator.ts', source: 'configurator' },
+];
+
+for (const { page, id, script, source } of forms) {
+  for (const consent of ['default', 'reject', 'saved', 'accept']) {
+    test(`${page}: only confirmed sends generate one lead with ${consent} consent`, async t => {
+      const window = setup(t, `https://enkotech.be/${page}`);
+      if (consent === 'saved') window.localStorage.setItem('enkotech-consent-v1', JSON.stringify({ analytics: false, marketing: false, expires: Date.now() + 60_000 }));
+      runTagManager(window); run(window, 'src/scripts/privacy.ts');
+      if (consent === 'reject' || consent === 'accept') window.document.querySelector(`[data-consent="${consent}"]`).click();
+      run(window, script);
+      const form = window.document.getElementById(id);
+      const name = form.querySelector('[name="name"]');
+      const email = form.querySelector('[name="email"]');
+      const leads = () => window.dataLayer.filter(item => item.event === 'generate_lead');
+      let requests = 0;
+      let finish;
+      window.fetch = async () => { requests++; return new Promise(resolve => { finish = resolve; }); };
+      const submit = () => form.dispatchEvent(new window.Event('submit', { cancelable: true }));
+
+      name.value = '   '; email.value = 'client@localhost';
+      form.querySelector('[name="message"]').value = 'Une demande de test';
+      submit();
+      assert.equal(requests, 0);
+      assert.equal(leads().length, 0);
+      for (const field of [name, email]) {
+        assert.equal(field.getAttribute('aria-invalid'), 'true');
+        assert.equal(window.document.getElementById(field.getAttribute('aria-describedby')).hidden, false);
+      }
+      assert.match(name.validationMessage, /renseigner votre nom/);
+      assert.match(email.validationMessage, /adresse email valide/);
+      name.value = 'Élodie D’Haene'; email.value = 'client@example.test';
+      for (const field of [name, email]) field.dispatchEvent(new window.Event('input', { bubbles: true }));
+      assert.equal(name.hasAttribute('aria-invalid'), false);
+      assert.equal(email.hasAttribute('aria-invalid'), false);
+      assert.equal(form.querySelector('[data-field-error="email"]').hidden, true);
+
+      submit();
+      assert.equal(requests, 1);
+      assert.equal(leads().length, 0, 'pending requests are not leads');
+      finish(new Response(JSON.stringify({ error: 'Veuillez vérifier votre adresse email.', fieldErrors: { email: 'Veuillez vérifier votre adresse email.' } }), { status: 400 }));
+      await new Promise(setImmediate);
+      assert.equal(leads().length, 0, 'server validation failures are not leads');
+      assert.equal(email.getAttribute('aria-invalid'), 'true');
+      assert.match(form.querySelector('[data-field-error="email"]').textContent, /vérifier votre adresse email/);
+      assert.equal(window.document.activeElement, email);
+
+      email.dispatchEvent(new window.Event('input', { bubbles: true }));
+      window.fetch = async () => { throw new Error('Erreur réseau'); };
+      submit(); await new Promise(setImmediate);
+      assert.equal(leads().length, 0, 'network failures are not leads');
+      window.fetch = async () => new Response(JSON.stringify({ ok: true }));
+      submit(); await new Promise(setImmediate);
+      assert.equal(leads().length, 1);
+      assert.equal(leads()[0].source, source);
+      assert.ok(!Object.hasOwn(leads()[0], 'name'));
+      assert.ok(!Object.hasOwn(leads()[0], 'email'));
+      assert.ok(!Object.hasOwn(leads()[0], 'message'));
+      if (consent !== 'accept') assert.deepEqual({ ...lastConsent(window) }, deniedConsent);
+    });
+  }
+
+  test(`${page}: native invalid fields and blur show errors, reset clears them`, t => {
+    const window = setup(t, `https://enkotech.be/${page}`);
+    run(window, script);
+    const form = window.document.getElementById(id);
+    const name = form.querySelector('[name="name"]');
+    const email = form.querySelector('[name="email"]');
+    form.checkValidity();
+    assert.equal(form.querySelector('[data-field-error="name"]').hidden, false);
+    assert.match(form.querySelector('[data-field-error="email"]').textContent, /renseigner votre adresse email/);
+    name.value = '   '; name.dispatchEvent(new window.Event('blur'));
+    assert.match(name.validationMessage, /renseigner votre nom/);
+    form.reset();
+    for (const field of [name, email]) {
+      assert.equal(field.hasAttribute('aria-invalid'), false);
+      assert.equal(field.validity.customError, false);
+    }
+    assert.equal(form.querySelector('[data-field-error="name"]').hidden, true);
+    assert.equal(form.querySelector('[data-field-error="email"]').hidden, true);
+  });
+}
 test('built pages have working internal targets, metadata and native POST forms', t => {
   const all = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? all(join(dir, entry.name)) : [join(dir, entry.name)]);
   const pages = all('dist').filter(file => file.endsWith('.html'));

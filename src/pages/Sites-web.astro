@@ -233,11 +233,13 @@ const processSteps: [string, string][] = [
               <div class="quote-contact">
                 <label>
                   <span class="mono-font">Nom</span>
-                  <input type="text" name="name" autocomplete="name" placeholder="Votre nom" maxlength="100" required />
+                  <input type="text" name="name" autocomplete="name" placeholder="Votre nom" maxlength="100" aria-describedby="quoteNameError" required />
+                  <span class="field-error" id="quoteNameError" data-field-error="name" aria-live="polite" hidden></span>
                 </label>
                 <label>
                   <span class="mono-font">Email</span>
-                  <input type="email" name="email" autocomplete="email" placeholder="vous@exemple.be" maxlength="200" required />
+                  <input type="email" name="email" autocomplete="email" placeholder="vous@exemple.be" maxlength="200" aria-describedby="quoteEmailError" required />
+                  <span class="field-error" id="quoteEmailError" data-field-error="email" aria-live="polite" hidden></span>
                 </label>
                 <label>
                   <span class="mono-font">Un mot sur votre projet</span>
@@ -385,12 +387,13 @@ const processSteps: [string, string][] = [
 .summary-note { color: var(--text-muted); font-size: 0.8rem; line-height: 1.5; margin: 0.8rem 0 1.1rem; }
 .quote-contact { display: flex; flex-direction: column; gap: 0.75rem; }
 .quote-contact label { display: flex; flex-direction: column; gap: 0.3rem; }
-.quote-contact label > span { color: var(--ember-3); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.quote-contact label > span.mono-font { color: var(--ember-3); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; }
 .quote-contact input, .quote-contact textarea {
   width: 100%; border: 1px solid var(--dark-border); background: var(--dark-card); color: var(--text-primary);
   padding: 0.75rem 0.8rem; outline: none; resize: vertical; font-family: 'DM Sans Variable', sans-serif; font-size: 0.85rem;
 }
 .quote-contact input:focus, .quote-contact textarea:focus { border-color: var(--ember-2); }
+.quote-contact input[aria-invalid="true"] { border-color: #ff9b90; }
 .quote-contact input::placeholder, .quote-contact textarea::placeholder { color: var(--text-muted); }
 .website-field { position: absolute !important; left: -10000px !important; width: 1px; height: 1px; overflow: hidden; }
 .quote-submit { justify-content: center; width: 100%; margin-top: 0.25rem; }
