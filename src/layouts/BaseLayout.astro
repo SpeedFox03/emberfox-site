@@ -5,8 +5,6 @@ import '@fontsource/bebas-neue/latin-400.css';
 import '@fontsource-variable/jetbrains-mono/wght.css';
 import CookieConsent from '../components/CookieConsent.astro';
 import GoogleTagManager from '../components/GoogleTagManager.astro';
-import { Image } from 'astro:assets';
-import logo from '../images/logo2.png';
 import EnvelopeLight from 'phosphor-astro/EnvelopeLight.astro';
 import PhoneLight from 'phosphor-astro/PhoneLight.astro';
 
@@ -53,8 +51,8 @@ const isServicesActive = services.some(s => currentPath === s.href);
   {noindex && <meta name="robots" content="noindex, follow" />}
   <script type="application/ld+json" set:html={JSON.stringify(business).replaceAll("<", "\\u003c")} />
   <meta name="description" content={description} />
-  <link rel="icon" type="image/png" href={logo.src} />
-  <link rel="apple-touch-icon" href={logo.src} />
+  <link rel="icon" type="image/svg+xml" sizes="any" href={`${basePath}/favicon.svg`} />
+  <link rel="apple-touch-icon" type="image/svg+xml" href={`${basePath}/favicon.svg`} />
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Enkotech" />
@@ -83,7 +81,7 @@ const isServicesActive = services.some(s => currentPath === s.href);
   <nav class="nav" id="nav" aria-label="Navigation principale">
     <div class="nav-inner container">
       <a href="/" class="nav-logo">
-        <Image src={logo} alt="Enkotech" width={36} height={45} class="nav-logo-img" format="png" />
+        <img src={`${basePath}/logo.svg`} alt="Enkotech" width="36" height="45" class="nav-logo-img" />
         <span class="nav-logo-text"><span class="fire-text">ENKO</span>TECH</span>
       </a>
 
@@ -154,7 +152,7 @@ const isServicesActive = services.some(s => currentPath === s.href);
       <div class="footer-grid">
         <div class="footer-brand">
           <div class="footer-logo-wrap">
-            <Image src={logo} alt="Enkotech" width={45} height={54} class="footer-logo-img" format="png" />
+            <img src={`${basePath}/logo.svg`} alt="Enkotech" width="45" height="54" class="footer-logo-img" />
             <span class="footer-brand-name display-font"><span class="fire-text">ENKO</span>TECH</span>
           </div>
           <p class="footer-tagline">Solutions informatiques<br/>sur mesure - Belgique</p>

@@ -1,7 +1,5 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { Image } from 'astro:assets';
-import logo from '../images/logo2.png';
 import ProjectImage from '../components/ProjectImage.astro';
 import GlobeLight from 'phosphor-astro/GlobeLight.astro';
 import LightningLight from 'phosphor-astro/LightningLight.astro';
@@ -105,7 +103,7 @@ const whyItems = [
       <div class="hero-visual">
         <!-- Logo BEFORE card in DOM → behind card without z-index tricks -->
         <div class="hero-logo-float" aria-hidden="true">
-          <Image src={logo} alt="" width={480} height={640} class="fox-float-img" />
+          <img src={`${base}/logo.svg`} alt="" width="480" height="640" class="fox-float-img" />
         </div>
         <div class="dash-card">
           <div class="dash-frame-corner tl"></div>
