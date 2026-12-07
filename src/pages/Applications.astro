@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectImage from '../components/ProjectImage.astro';
 import SectionHeader from '../components/SectionHeader.astro';
+import { immoChat } from '../data/projects';
 import StorefrontLight from 'phosphor-astro/StorefrontLight.astro';
 import CalendarLight from 'phosphor-astro/CalendarLight.astro';
 import ChartBarLight from 'phosphor-astro/ChartBarLight.astro';
@@ -18,7 +20,7 @@ const useCases = [
   { icon: DeviceMobileLight, title: 'App mobile',        desc: 'Application iOS et Android pour vos équipes terrain.' },
 ];
 ---
-<BaseLayout title="Applications" description="Développement d'applications sur mesure - Enkotech">
+<BaseLayout title="Applications" description="Développement d’applications web et mobiles sur mesure en Belgique. CRM, gestion de stock, prise de rendez-vous, tableaux de bord et intégrations API.">
 
   <section class="page-hero">
     <div class="container">
@@ -78,6 +80,20 @@ const useCases = [
     </div>
   </section>
 
+  <section class="section app-project">
+    <div class="container app-project-grid">
+      <a class="app-project-image" href="/Projets/immochat" aria-label="Découvrir la réalisation ImmoChat">
+        <ProjectImage source={immoChat.photos[0]} alt={immoChat.photoDescriptions[0]} sizes="(max-width: 768px) 100vw, 55vw" />
+      </a>
+      <div>
+        <p class="section-pre mono-font fire-text">- Réalisation · Application web</p>
+        <h2 class="display-font">{immoChat.title}</h2>
+        <p>{immoChat.desc}</p>
+        <a href="/Projets/immochat" class="btn-outline">Découvrir ImmoChat <ArrowRightLight width={16} height={16} /></a>
+      </div>
+    </div>
+  </section>
+
   <!-- STACK -->
   <section class="section stack-section">
     <div class="container">
@@ -129,6 +145,13 @@ const useCases = [
 .uc-card { padding: 2rem; }
 .uc-icon { color: var(--ember-2); opacity: 0.8; }
 
+.app-project { border-top: 1px solid var(--dark-border); }
+.app-project-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; align-items: center; }
+.app-project-image { display: block; border: 1px solid var(--dark-border-2); border-top: 2px solid var(--ember-2); }
+.app-project-image :global(img) { display: block; width: 100%; height: auto; }
+.app-project h2 { font-size: clamp(2.5rem, 5vw, 4rem); margin: .55rem 0 .85rem; }
+.app-project p:not(.section-pre) { color: var(--text-secondary); line-height: 1.7; margin-bottom: 1.25rem; }
+
 .stack-section { background: var(--dark-card); border-top: 1px solid var(--dark-border); border-bottom: 1px solid var(--dark-border); }
 .stack-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 5rem; align-items: center; }
 .stack-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
@@ -144,11 +167,15 @@ const useCases = [
 
 @media (max-width: 768px) {
   .uc-grid { grid-template-columns: 1fr 1fr; }
+  .app-project-grid { grid-template-columns: 1fr; gap: 1.35rem; }
   .stack-grid { grid-template-columns: 1fr; gap: 2rem; }
   .stack-cols { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 480px) {
-  .uc-grid { grid-template-columns: 1fr; }
-  .stack-cols { grid-template-columns: 1fr; }
+  .page-title { font-size: clamp(2.75rem, 12vw, 3.5rem); line-height: 1; }
+  .page-hero-inner .btn-fire, .app-project .btn-outline { width: 100%; justify-content: center; }
+  .uc-grid { grid-template-columns: 1fr; gap: .75rem; }
+  .uc-card { padding: 1.2rem; }
+  .stack-cols { grid-template-columns: 1fr 1fr; gap: 1.25rem .75rem; }
 }
 </style>

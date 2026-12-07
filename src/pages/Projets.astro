@@ -2,31 +2,35 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectImage from '../components/ProjectImage.astro';
 import { projects } from '../data/projects';
-const project = projects[0];
 ---
-<BaseLayout title="Projets" description="Découvrez Moment D. Art, un site vitrine réalisé par Enkotech pour un artisan peintre. Structure, prestations et demande de devis.">
+<BaseLayout title="Projets" description="Découvrez les réalisations d’Enkotech, du site vitrine Moment D. Art à ImmoChat, une application web de recherche immobilière.">
   <section class="page-hero">
     <div class="container">
-      <p class="section-pre mono-font fire-text">- Réalisation web</p>
+      <p class="section-pre mono-font fire-text">- Réalisations web et applications</p>
       <h1 class="display-font page-title">Du concret.<br/><span class="fire-text">À découvrir.</span></h1>
-      <p class="page-sub">Un aperçu du travail réalisé, avec le site en ligne et les choix qui ont guidé sa conception.</p>
+      <p class="page-sub">Découvrez les projets en ligne et les besoins auxquels ils répondent.</p>
     </div>
   </section>
-  <section class="section project-feature">
-    <div class="container project-case-grid">
-      <a class="project-preview" href="/Projets/moment-d-art" aria-label="Découvrir le projet Moment D. Art">
-        <div class="preview-bar mono-font"><span aria-hidden="true">● ● ●</span><span>momentdart.be</span></div>
-        <ProjectImage source={project.photos[0]} alt="Aperçu du site vitrine Moment D. Art, artisan peintre" loading="eager" />
-      </a>
-      <div class="project-case-copy">
-        <p class="section-pre mono-font fire-text">- Artisanat & création web</p>
-        <h2 class="display-font">{project.title}</h2>
-        <p>{project.desc}</p>
-        <ul>{project.delivered.slice(0, 4).map(item => <li>{item}</li>)}</ul>
-        <div class="case-actions"><a class="btn-fire" href="/Projets/moment-d-art">Découvrir le projet</a><a class="btn-outline" href={project.url} target="_blank" rel="noopener noreferrer">Voir le site ↗</a></div>
+  {projects.map((project, index) => (
+    <section class="section project-feature">
+      <div class="container project-case-grid">
+        <a class="project-preview" href={`/Projets/${project.id}`} aria-label={`Découvrir le projet ${project.title}`}>
+          <div class="preview-bar mono-font"><span aria-hidden="true">● ● ●</span><span>{new URL(project.url).hostname.replace(/^www\./, '')}</span></div>
+          <ProjectImage source={project.photos[0]} alt={project.photoDescriptions[0]} loading={index === 0 ? 'eager' : 'lazy'} sizes="(max-width: 900px) 100vw, 55vw" />
+        </a>
+        <div class="project-case-copy">
+          <p class="section-pre mono-font fire-text">- {project.label}</p>
+          <h2 class="display-font">{project.title}</h2>
+          <p>{project.desc}</p>
+          <ul>{project.delivered.slice(0, 4).map(item => <li>{item}</li>)}</ul>
+          <div class="case-actions">
+            <a class="btn-fire" href={`/Projets/${project.id}`}>Découvrir le projet</a>
+            <a class="btn-outline" href={project.url} target="_blank" rel="noopener noreferrer">{project.category === 'Applications' ? 'Voir l’application' : 'Voir le site'} ↗</a>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  ))}
   <section class="section">
     <div class="container project-invitation card">
       <div><p class="section-pre mono-font fire-text">- Votre activité mérite sa place</p><h2 class="display-font">Et votre site ?</h2><p>Choisissez une formule et les options utiles à votre activité. Vous obtenez une estimation avant de prendre contact.</p></div>
@@ -36,6 +40,7 @@ const project = projects[0];
 </BaseLayout>
 <style>
 .project-feature { border-block: 1px solid var(--dark-border); background: var(--dark-card); }
+.project-feature + .project-feature { border-top: 0; background: transparent; }
 .project-case-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; align-items: center; }
 .project-preview { display: block; background: var(--dark-bg); border: 1px solid var(--dark-border-2); overflow: hidden; }
 .preview-bar { display: flex; justify-content: space-between; padding: .8rem 1rem; color: var(--text-muted); font-size: .8rem; border-bottom: 1px solid var(--dark-border); }
@@ -51,4 +56,8 @@ const project = projects[0];
 .project-invitation p { max-width: 55ch; }
 .project-invitation a { flex-shrink: 0; }
 @media (max-width: 900px) { .project-case-grid { grid-template-columns: 1fr; gap: 2rem; } .project-invitation { flex-direction: column; align-items: flex-start; } }
+@media (max-width: 480px) {
+  .case-actions a { width: 100%; justify-content: center; }
+  .project-invitation { width: calc(100% - 2rem); padding: 1.5rem; gap: 1.25rem; }
+}
 </style>

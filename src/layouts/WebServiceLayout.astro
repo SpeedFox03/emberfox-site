@@ -1,0 +1,25 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import '../styles/web-service.css';
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  intro: string;
+  action: { href: string; label: string };
+}
+
+const { title, description, heading, intro, action } = Astro.props;
+---
+<BaseLayout title={title} description={description}>
+  <section class="page-hero web-service-hero">
+    <div class="container">
+      <a class="web-service-link" href="/Sites-web">← Création de sites web</a>
+      <h1 class="page-title display-font">{heading}</h1>
+      <p class="page-sub">{intro}</p>
+      <a class="btn-fire" href={action.href}>{action.label}</a>
+    </div>
+  </section>
+  <slot />
+</BaseLayout>

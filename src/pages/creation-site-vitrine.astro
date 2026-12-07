@@ -1,0 +1,37 @@
+---
+import WebServiceLayout from '../layouts/WebServiceLayout.astro';
+import ProjectImage from '../components/ProjectImage.astro';
+import { projects } from '../data/projects';
+
+const project = projects[0];
+---
+<WebServiceLayout
+  title="Création de site vitrine pour indépendant, artisan et PME"
+  heading="Un site vitrine pour votre activité"
+  description="Création de sites vitrines pour indépendants, artisans, commerces et PME. Présentez vos services, montrez vos réalisations et recevez des demandes de devis."
+  intro="Votre futur client veut comprendre ce que vous faites, voir des exemples et savoir comment vous joindre. Ensemble, on organise votre site autour de ces trois besoins."
+  action={{ href: '/Sites-web?plan=site&billing=subscription#configurateur', label: 'Estimer mon site vitrine' }}
+>
+  <section class="section web-service-body web-service-band">
+    <div class="container">
+      <h2 class="display-font">Quelles pages prévoir ?</h2>
+      <div class="web-service-grid">
+        <div class="card"><h3 class="display-font">Prestations</h3><p>Expliquez ce que vous faites, pour qui, et dans quel secteur. Si vos services répondent à des besoins différents, on peut consacrer une page à chacun.</p></div>
+        <div class="card"><h3 class="display-font">Présentation et réalisations</h3><p>Présentez votre expérience et choisissez quelques projets qui montrent votre façon de travailler. Pour un artisan, une galerie peut aider le client à préciser le résultat qu’il souhaite.</p></div>
+        <div class="card"><h3 class="display-font">Contact et devis</h3><p>Gardez vos coordonnées faciles à trouver sur téléphone et demandez les informations utiles dans le formulaire. Une prise de rendez-vous en ligne peut être ajoutée si elle vous fait gagner du temps.</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="section web-service-body">
+    <div class="container web-service-reference">
+      <a href="/Projets/moment-d-art" aria-label="Découvrir le site vitrine Moment D. Art">
+        <ProjectImage source={project.photos[0]} alt={project.photoDescriptions[0]} />
+      </a>
+      <div>
+        <h2 class="display-font">Un exemple avec Moment D. Art</h2>
+        <p>Ce site vitrine donne à un artisan peintre un espace pour présenter ses prestations, montrer ses chantiers et permettre aux visiteurs d’envoyer une demande de devis.</p>
+        <p><a class="web-service-link" href="/Projets/moment-d-art">Voir la réalisation</a> · <a class="web-service-link" href="/prix-site-internet/">Comparer les budgets</a></p>
+      </div>
+    </div>
+  </section>
+</WebServiceLayout>

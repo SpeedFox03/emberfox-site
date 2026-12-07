@@ -1,0 +1,77 @@
+.web-service-hero {
+  background: radial-gradient(ellipse at 82% 3%, #502410 0%, transparent 68%);
+}
+
+.web-service-hero .page-title {
+  max-width: 17ch;
+  font-size: clamp(2.6rem, 7vw, 5.75rem);
+  line-height: .96;
+}
+
+.web-service-hero .page-sub {
+  max-width: 65ch;
+}
+
+.web-service-body h2 {
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  margin-bottom: 1.25rem;
+}
+
+.web-service-body h3 {
+  font-size: 1.55rem;
+}
+
+.web-service-body :is(p, li) {
+  max-width: 70ch;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+.web-service-body :is(p, ul):not(:last-child) {
+  margin-bottom: 1rem;
+}
+
+.web-service-body h3 + p {
+  margin-top: .75rem;
+}
+
+.web-service-body ul {
+  padding-left: 1.15rem;
+}
+
+.web-service-link {
+  color: var(--ember-3);
+  text-underline-offset: .2em;
+}
+
+.web-service-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.web-service-band {
+  background: var(--dark-card);
+  border-block: 1px solid var(--dark-border);
+}
+
+.web-service-reference {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 2rem;
+}
+
+.web-service-reference img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-top: 2px solid var(--ember-2);
+}
+
+@media (max-width: 768px) {
+  .web-service-grid, .web-service-reference {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+}

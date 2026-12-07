@@ -1,0 +1,93 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import ProjectImage from '../components/ProjectImage.astro';
+import type { Project } from '../data/projects';
+
+interface Props {
+  city: string;
+  description: string;
+  intro: string;
+  action: { href: string; label: string };
+  servicesHeading: string;
+  services: { title: string; text: string; href: string; link: string }[];
+  project: Project;
+  projectText: string;
+}
+
+const { city, description, intro, action, servicesHeading, services, project, projectText } = Astro.props;
+const title = `Développeur web à ${city}`;
+const service = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: title,
+  description,
+  serviceType: 'Création de sites web et développement d’applications web',
+  areaServed: { '@type': 'City', name: city },
+  provider: { '@id': 'https://enkotech.be/#entreprise' },
+};
+---
+<BaseLayout title={title} description={description}>
+  <script type="application/ld+json" set:html={JSON.stringify(service).replaceAll('<', '\\u003c')} />
+  <section class="page-hero local-hero">
+    <div class="container">
+      <a href="/" class="local-back">← Accueil</a>
+      <h1 class="display-font page-title">Développeur web<br /><span class="fire-text">à {city}</span></h1>
+      <p class="page-sub">{intro}</p>
+      <a href={action.href} class="btn-fire">{action.label}</a>
+    </div>
+  </section>
+
+  <section class="section local-services">
+    <div class="container">
+      <h2 class="display-font">{servicesHeading}</h2>
+      <div class="local-services-grid">
+        {services.map(service => (
+          <div class="card">
+            <h3 class="display-font">{service.title}</h3>
+            <p>{service.text}</p>
+            <a href={service.href}>{service.link}</a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container local-project">
+      <a href={`/Projets/${project.id}`} aria-label={`Découvrir la réalisation ${project.title}`}>
+        <ProjectImage source={project.photos[0]} alt={project.photoDescriptions[0]} />
+      </a>
+      <div>
+        <p class="section-pre mono-font fire-text">- Réalisation</p>
+        <h2 class="display-font">{project.title}</h2>
+        <p>{projectText}</p>
+        <a class="btn-outline" href={`/Projets/${project.id}`}>Découvrir {project.title}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .local-hero { background: radial-gradient(ellipse at 82% 3%, #502410 0%, transparent 68%); }
+  .local-back { display: inline-block; color: var(--text-secondary); text-underline-offset: .2em; }
+  .local-hero .page-title { font-size: clamp(2.8rem, 8vw, 6rem); line-height: .96; }
+  .local-hero .page-sub { max-width: 62ch; }
+  .local-services { background: var(--dark-card); border-block: 1px solid var(--dark-border); }
+  h2 { font-size: clamp(2.2rem, 4.5vw, 3.5rem); margin-bottom: 1.25rem; }
+  .local-services-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .local-services-grid .card { display: flex; flex-direction: column; align-items: flex-start; background: var(--dark-bg); }
+  .local-services-grid h3 { font-size: 1.65rem; }
+  .local-services-grid p, .local-project p:not(.section-pre) { color: var(--text-secondary); line-height: 1.7; margin: .75rem 0 1.1rem; }
+  .local-services-grid a { margin-top: auto; color: var(--ember-3); text-underline-offset: .2em; }
+  .local-project { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 2rem; }
+  .local-project > a { display: block; border: 1px solid var(--dark-border-2); border-top: 2px solid var(--ember-2); }
+  .local-project :global(img) { display: block; width: 100%; height: auto; }
+  @media (max-width: 768px) {
+    .local-services-grid, .local-project { grid-template-columns: 1fr; }
+    .local-project { gap: 1.25rem; }
+  }
+  @media (max-width: 480px) {
+    .local-hero .page-title { font-size: clamp(2.35rem, 10.4vw, 3rem); }
+    .local-hero .btn-fire { width: 100%; justify-content: center; }
+  }
+</style>

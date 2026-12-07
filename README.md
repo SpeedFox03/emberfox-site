@@ -27,8 +27,8 @@ La fonction `netlify/functions/contact.mjs` accepte JSON et POST HTML natif. Ell
 
 - Tarifs, options et calcul : `src/data/web-offers.mjs`.
 - Conditions : résiliation à tout moment, propriété après un an d’abonnement, heures non reportées. Les modalités de remise et de transfert sont définies au devis.
-- Une seule réalisation publiée : Moment D. Art, confirmée par le propriétaire. Aucune note client, statistique de satisfaction ou photo personnelle n’est inventée.
-- Captures originales : `src/images/projects/moment-d-art/`. Astro génère les variantes WebP et les dimensions.
+- Réalisations publiées : Moment D. Art (site vitrine) et ImmoChat (application web). Leurs fiches sont alimentées par `src/data/projects.ts`.
+- Captures originales : `src/images/projects/`. Astro génère les variantes WebP et les dimensions.
 - Les anciennes pages des autres projets sont redirigées vers le portfolio.
 
 ## Confidentialité et mesure

@@ -4,32 +4,55 @@ import ProjectImage from '../../components/ProjectImage.astro';
 import { projects, type Project } from '../../data/projects';
 export function getStaticPaths() { return projects.map(project => ({ params: { id: project.id }, props: { project } })); }
 const { project } = Astro.props as { project: Project };
+const application = project.category === 'Applications';
+const hostname = new URL(project.url).hostname.replace(/^www\./, '');
 ---
-<BaseLayout title={`${project.title} : réalisation d’un site vitrine`} description={project.desc}>
+<BaseLayout title={project.seoTitle} description={project.desc}>
   <section class="page-hero case-hero">
     <div class="container">
       <a href="/Projets" class="back-link">← Toutes les réalisations</a>
-      <p class="section-pre mono-font fire-text">- Site vitrine · artisan peintre</p>
-      <h1 class="display-font page-title">Moment <span class="fire-text">D. Art</span></h1>
+      <p class="section-pre mono-font fire-text">- {project.label}</p>
+      <h1 class="display-font page-title">{project.title.slice(0, -project.titleAccent.length)}<span class="fire-text">{project.titleAccent}</span></h1>
       <p class="page-sub">{project.desc}</p>
-      <a href={project.url} target="_blank" rel="noopener noreferrer" class="btn-fire">Visiter momentdart.be ↗</a>
+      <a href={project.url} target="_blank" rel="noopener noreferrer" class="btn-fire">Visiter {hostname} ↗</a>
     </div>
   </section>
   <section class="section case-overview">
     <div class="container case-columns">
       <div><h2 class="display-font">Le besoin</h2><p>{project.brief}</p><h2 class="display-font">L’approche</h2><p>{project.approach}</p></div>
-      <div class="case-delivered card"><p class="section-pre mono-font fire-text">- Ce qui a été réalisé</p><ul>{project.delivered.map(item => <li>{item}</li>)}</ul><p class="case-stack">{project.stack.join(' · ')}</p></div>
+      <div class="case-delivered card">
+        <p class="section-pre mono-font fire-text">- {application ? 'Fonctionnalités' : 'Ce qui a été réalisé'}</p>
+        <ul>{project.delivered.map(item => <li>{item}</li>)}</ul>
+        {project.stack && <p class="case-stack">{project.stack.join(' · ')}</p>}
+      </div>
     </div>
   </section>
   <section class="section">
     <div class="container">
-      <p class="section-pre mono-font fire-text">- En images</p><h2 class="display-font gallery-title">Le site, de plus près</h2>
-      <div class="case-gallery">
-        {project.photos.map((photo, index) => <a class="gallery-image" href={project.url} target="_blank" rel="noopener noreferrer" aria-label="Voir le site Moment D. Art en ligne"><ProjectImage source={photo} alt={project.photoDescriptions[index]} loading={index === 0 ? 'eager' : 'lazy'} /></a>)}
+      <p class="section-pre mono-font fire-text">- En images</p>
+      <h2 class="display-font gallery-title">{application ? 'L’application, de plus près' : 'Le site, de plus près'}</h2>
+      <div class:list={['case-gallery', { 'case-gallery-single': project.photos.length === 1 }]}>
+        {project.photos.map((photo, index) => <a class="gallery-image" href={project.url} target="_blank" rel="noopener noreferrer" aria-label={`Voir ${project.title} en ligne`}><ProjectImage source={photo} alt={project.photoDescriptions[index]} loading={!application && index === 0 ? 'eager' : 'lazy'} sizes={project.photos.length === 1 ? '(max-width: 1000px) 100vw, 960px' : undefined} /></a>)}
       </div>
     </div>
   </section>
-  <section class="section"><div class="container case-next card"><h2 class="display-font">Un site pour votre activité ?</h2><p>Partez de vos besoins et découvrez le budget de votre projet.</p><a href="/Sites-web#configurateur" class="btn-fire">Configurer mon site</a></div></section>
+  <section class="section">
+    <div class="container case-next card">
+      {application ? (
+        <Fragment>
+          <h2 class="display-font">Un projet d’application ?</h2>
+          <p>Découvrez comment un outil sur mesure peut s’adapter à votre métier.</p>
+          <a href="/Applications" class="btn-fire">Découvrir les applications sur mesure</a>
+        </Fragment>
+      ) : (
+        <Fragment>
+          <h2 class="display-font">Un site pour votre activité ?</h2>
+          <p>Partez de vos besoins et découvrez le budget de votre projet.</p>
+          <a href="/Sites-web#configurateur" class="btn-fire">Configurer mon site</a>
+        </Fragment>
+      )}
+    </div>
+  </section>
 </BaseLayout>
 <style>
 .back-link { display: inline-block; margin-bottom: 2rem; color: var(--text-muted); }
@@ -45,6 +68,7 @@ const { project } = Astro.props as { project: Project };
 .case-stack { margin-top: 1.5rem; font-size: .85rem; color: var(--text-muted); }
 .gallery-title { font-size: 3rem; margin-bottom: 2rem; }
 .case-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.case-gallery-single { grid-template-columns: minmax(0, 960px); }
 .gallery-image { display: block; overflow: hidden; border: 1px solid var(--dark-border-2); background: var(--dark-card); transition: border-color .2s; }
 .gallery-image:hover { border-color: var(--ember-2); }
 .gallery-image :global(img) { display: block; width: 100%; height: auto; }
@@ -52,4 +76,9 @@ const { project } = Astro.props as { project: Project };
 .case-next h2 { font-size: clamp(2rem,4vw,3rem); }
 .case-next p { color: var(--text-secondary); margin: 1rem 0 1.5rem; }
 @media (max-width: 768px) { .case-columns, .case-gallery { grid-template-columns: 1fr; gap: 1.5rem; } }
+@media (max-width: 480px) {
+  .case-delivered { padding: 1.4rem; }
+  .case-next { width: calc(100% - 2rem); padding: 1.5rem; }
+  .case-next a { justify-content: center; }
+}
 </style>

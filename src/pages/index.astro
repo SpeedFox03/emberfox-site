@@ -59,7 +59,7 @@ const whyItems = [
   { icon: HeartLight,     title: 'Passionné',  desc: "La technologie est ma passion depuis toujours - ça se sent." },
 ];
 ---
-<BaseLayout title="Accueil" description="Enkotech - Solutions informatiques sur mesure en Belgique">
+<BaseLayout title="Accueil" description="Enkotech accompagne les indépendants et les petites entreprises de Ciney et de Namur dans la création de sites web et d’applications sur mesure.">
 
   <!-- HERO -->
   <section class="hero">
@@ -155,12 +155,12 @@ const whyItems = [
   <section class="section featured-project">
     <div class="container featured-grid">
       <a href="/Projets/moment-d-art" class="featured-image" aria-label="Découvrir la réalisation Moment D. Art">
-        <ProjectImage source="01.png" alt="Aperçu du site Moment D. Art, artisan peintre" sizes="(max-width: 768px) 100vw, 55vw" />
+        <ProjectImage source="/images/projects/moment-d-art/01.png" alt="Aperçu du site Moment D. Art, artisan peintre" sizes="(max-width: 768px) 100vw, 55vw" />
       </a>
       <div>
         <p class="section-pre mono-font fire-text">- Une réalisation À découvrir</p>
         <h2 class="display-font">Moment D. Art</h2>
-        <p>Un site vitrine pour présenter le travail d’un artisan peintre, ses prestations et ses réalisations, avec un accès direct ? la demande de devis.</p>
+        <p>Un site vitrine pour présenter le travail d’un artisan peintre, ses prestations et ses réalisations, avec un accès direct à la demande de devis.</p>
         <a href="/Projets/moment-d-art" class="btn-outline">Découvrir le projet</a>
         <a href="https://www.momentdart.be" class="featured-live" target="_blank" rel="noopener noreferrer">Visiter le site ↗</a>
       </div>
@@ -208,7 +208,7 @@ const whyItems = [
           <h2 class="display-font" style="font-size:clamp(2.5rem,4vw,3.5rem)">Votre activité,<br/>mon point de départ</h2>
           <div class="fire-divider"></div>
           <p style="color:var(--text-secondary);margin-bottom:2rem;line-height:1.8">
-            Basé à Ciney, j'interviens rapidement chez vous ou à distance.
+            Je suis <a class="local-link" href="/developpeur-web-ciney/">développeur web à Ciney</a> et j’accompagne aussi les <a class="local-link" href="/developpeur-web-namur/">projets web à Namur</a>.
             Pour votre site, vous échangez avec la personne qui le conçoit et le fait évoluer.
           </p>
           <a href={`${base}/Contact`} class="btn-fire">
@@ -583,6 +583,7 @@ const whyItems = [
 .why-item { display: flex; gap: 1.5rem; align-items: flex-start; }
 .why-icon-wrap { padding-top: 0.1rem; color: var(--ember-3); flex-shrink: 0; }
 .why-content { flex: 1; }
+.local-link { color: var(--ember-3); text-underline-offset: .2em; }
 
 /* CTA BAND */
 .cta-band { padding: 5rem 0; }
@@ -625,6 +626,27 @@ const whyItems = [
 
 /* ≤ 768px — grilles générales */
 @media (max-width: 768px) {
+  .hero { padding: 5.75rem 0 2.5rem; }
+  .hero-visual { display: none; }
+  .hero-title { margin-bottom: 1rem; line-height: .96; }
+  .hero-sub { font-size: 1.05rem; line-height: 1.55; margin-bottom: 1.4rem; max-width: 46ch; }
+  .hero-actions { gap: .6rem; }
+  .hero-title, .hero-sub, .hero-actions { animation: none; }
+  .hero-actions .btn-fire, .hero-actions .btn-outline { font-size: 1.05rem; padding: .75rem 1rem; min-height: 48px; }
+  .hero-orb.orb-1, .hero-orb.orb-2, .hero-orb.orb-3 { display: none; }
+  .hero-bg { background: radial-gradient(ellipse at 86% 12%, #51220e 0%, transparent 64%); }
+  .hero-grid { background-size: 32px 32px; mask-image: linear-gradient(#000 20%, transparent 85%); }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    margin-top: 1.25rem;
+    border: 1px solid var(--dark-border-2);
+    background: var(--dark-border);
+  }
+  .stat { min-width: 0; padding: .75rem; background: var(--dark-card); }
+  .stat-value { font-size: 1.55rem; }
+  .stat-label { color: var(--text-secondary); line-height: 1.3; letter-spacing: 0; }
   .services-grid { grid-template-columns: 1fr; }
   .why-grid { grid-template-columns: 1fr; gap: 3rem; }
   .why-right { gap: 1.75rem; }
@@ -638,35 +660,17 @@ const whyItems = [
 
 /* ≤ 480px — mobile compact */
 @media (max-width: 480px) {
-  .hero { padding: 6.5rem 0 3rem; }
-  .hero-badge { font-size: 0.7rem; letter-spacing: 0.08em; padding: 0.35rem 0.75rem; }
-  .hero-title { font-size: clamp(42.5px, 11.5vw, 55px); }
-  .hero-sub { font-size: 1.1875rem; }
-  .hero-actions { flex-direction: column; gap: 0.75rem; margin-bottom: 2rem; }
+  .hero-title { font-size: clamp(2.45rem, 12.35vw, 3.6rem); }
+  .hero-actions { flex-direction: column; }
   .hero-actions .btn-fire,
   .hero-actions .btn-outline { width: 100%; justify-content: center; }
-  /* Terminal masqué → on réaffiche les stats */
-  .hero-visual { display: none; }
   .hero-stats {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--dark-border);
-    animation: title-in 0.8s ease 0.4s both;
   }
-  .stat {
-    min-width: 0;
-    padding: 0.85rem;
-    background: rgba(255, 100, 0, 0.035);
-    border: 1px solid var(--dark-border);
-  }
-  .stat-value { font-size: 1.55rem; }
-  .stat-label { color: var(--text-secondary); line-height: 1.35; }
   /* Services */
-  .service-card { padding: 1.5rem; min-height: unset; }
-  .service-header { margin-bottom: 1rem; }
-  .service-footer { padding-top: 1rem; }
+  .service-card { padding: 1.25rem; min-height: unset; }
+  .service-header { margin-bottom: .7rem; }
+  .service-footer { padding-top: .75rem; }
   .why-item { align-items: stretch; }
   /* CTA */
   .cta-inner { padding: 1.75rem 1.25rem; }
@@ -677,5 +681,5 @@ const whyItems = [
 .featured-grid h2 { font-size: clamp(2.5rem,4vw,3.5rem); margin-bottom: 1rem; }
 .featured-grid p:not(.section-pre) { color: var(--text-secondary); line-height: 1.8; margin-bottom: 1.5rem; }
 .featured-live { display: inline-block; margin: 1rem; color: var(--ember-3); }
-@media (max-width: 768px) { .featured-grid { grid-template-columns: 1fr; gap: 1.5rem; } .hero-visual { display: none; } }
+@media (max-width: 768px) { .featured-grid { grid-template-columns: 1fr; gap: 1.5rem; } }
 </style>

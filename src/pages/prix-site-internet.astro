@@ -1,0 +1,58 @@
+---
+import WebServiceLayout from '../layouts/WebServiceLayout.astro';
+import { calculateQuote, offers } from '../data/web-offers.mjs';
+
+const euro = new Intl.NumberFormat('fr-BE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+const budgets = offers.map(offer => {
+  const project = { plan: offer.id, quantity: 0, options: [] };
+  return {
+    offer,
+    subscription: calculateQuote({ ...project, billing: 'subscription' }),
+    purchase: calculateQuote({ ...project, billing: 'purchase' }),
+  };
+});
+---
+<WebServiceLayout
+  title="Prix d’un site internet en Belgique, achat ou abonnement"
+  heading="Combien coûte un site internet ?"
+  description="Comparez les tarifs Enkotech en Belgique pour une landing page, un site vitrine ou une boutique en ligne. Prix de départ, coût la première année et achat unique."
+  intro="Vous préparez le budget d’un site professionnel ? Voici les tarifs de départ chez Enkotech, en achat unique et en abonnement, ainsi que le total à prévoir la première année."
+  action={{ href: '/Sites-web#configurateur', label: 'Calculer mon budget en ligne' }}
+>
+  <section class="section web-service-body web-service-band">
+    <div class="container">
+      <h2 class="display-font">Tarifs de création de site web</h2>
+      <p>Montants indicatifs hors TVA, sans option. Le devis précise le périmètre et les prestations retenues.</p>
+      <div class="web-service-grid">
+        {budgets.map(({ offer, subscription, purchase }) => (
+          <div class="card budget">
+            <h3 class="display-font">{offer.title}</h3>
+            <p>{offer.features[0]}</p>
+            <dl>
+              <div><dt>Abonnement</dt><dd>{euro.format(subscription.setup)} au départ + {euro.format(subscription.monthly)}/mois</dd></div>
+              <div><dt>Première année en abonnement</dt><dd>{euro.format(subscription.firstYear)}</dd></div>
+              <div><dt>Achat unique</dt><dd>{euro.format(purchase.setup)}</dd></div>
+            </dl>
+            <a class="web-service-link" href={`/Sites-web?plan=${offer.id}&billing=subscription#configurateur`}>Estimer cette formule</a>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section web-service-body">
+    <div class="container">
+      <h2 class="display-font">Ce qui fait varier le devis</h2>
+      <p>Un <a class="web-service-link" href="/creation-site-vitrine/">site vitrine</a> peut se concentrer sur vos prestations et les demandes de contact. Ajouter des pages, des textes rédigés pour vous, un agenda ou une deuxième langue augmente le périmètre. Pour une <a class="web-service-link" href="/creation-boutique-en-ligne/">boutique en ligne</a>, il faut aussi prévoir le nombre de produits et les options de livraison ou d’import du catalogue.</p>
+      <p>En abonnement, l’hébergement, la maintenance et un temps mensuel de modifications sont inclus. En achat unique, le devis précise séparément l’hébergement et le suivi. Selon les options choisies, certains frais peuvent rester mensuels dans les deux cas.</p>
+      <p>Vous avez déjà un site ? Un <a class="web-service-link" href="/refonte-site-web/">projet de refonte</a> commence par vérifier ce qui peut être repris avant de chiffrer le travail.</p>
+    </div>
+  </section>
+</WebServiceLayout>
+
+<style>
+  .budget dl { display: grid; gap: .75rem; margin-bottom: 1rem; }
+  .budget dl > div { border-top: 1px solid var(--dark-border-2); padding-top: .6rem; }
+  .budget dt { color: var(--text-secondary); font-size: .9rem; }
+  .budget dd { font-weight: 650; }
+</style>

@@ -12,15 +12,35 @@ const { title = 'Enkotech', description = 'Création de sites web et accompagnem
 const seoTitles: Record<string, string> = {
   Accueil: 'Création de sites web à Ciney et en Belgique',
   'Sites Web': 'Création de sites web à Ciney : tarifs et configurateur',
-  Applications: 'Développement d’applications sur mesure en Belgique',
+  Applications: 'Développement d’applications web et mobiles sur mesure',
   'Dépannage': 'Dépannage informatique à domicile à Ciney et Namur',
   'Montage PC': 'Montage de PC sur mesure à Ciney',
-  Projets: 'Réalisation web : Moment D. Art',
+  Projets: 'Réalisations de sites web et d’applications',
 };
 const pageTitle = `${seoTitles[title] || title} | Enkotech`;
 const canonical = new URL(Astro.url.pathname.toLowerCase().replace(/\/?$/, '/'), Astro.site);
 const socialImage = new URL('/social-card.png', Astro.site);
-const business = { '@context': 'https://schema.org', '@type': 'ProfessionalService', '@id': 'https://enkotech.be/#entreprise', name: 'Enkotech', url: 'https://enkotech.be', image: String(socialImage), telephone: '+32498377455', email: 'contact@enkotech.be', address: { '@type': 'PostalAddress', streetAddress: "Quai de l’Industrie 24, boîte 0011", postalCode: '5590', addressLocality: 'Ciney', addressCountry: 'BE' }, areaServed: ['Ciney', 'Namur', 'Dinant', 'Belgique'] };
+const homepage = new URL('/', Astro.site);
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  '@id': `${homepage}#entreprise`,
+  name: 'Enkotech',
+  url: String(homepage),
+  image: String(socialImage),
+  logo: String(new URL('/logo.svg', homepage)),
+  telephone: '+32498377455',
+  email: 'contact@enkotech.be',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Quai de l’Industrie 24, boîte 0011',
+    postalCode: '5590',
+    addressLocality: 'Ciney',
+    addressCountry: 'BE',
+  },
+  areaServed: ['Ciney', 'Namur', 'Dinant', 'Belgique'],
+};
+const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: business.name, url: business.url };
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 const navLinks = [
@@ -50,6 +70,7 @@ const isServicesActive = services.some(s => currentPath === s.href);
   <link rel="canonical" href={canonical} />
   {noindex && <meta name="robots" content="noindex, follow" />}
   <script type="application/ld+json" set:html={JSON.stringify(business).replaceAll("<", "\\u003c")} />
+  {Astro.url.pathname === '/' && <script type="application/ld+json" set:html={JSON.stringify(website).replaceAll('<', '\\u003c')} />}
   <meta name="description" content={description} />
   <link rel="icon" type="image/svg+xml" sizes="any" href={`${basePath}/favicon.svg`} />
   <link rel="apple-touch-icon" type="image/svg+xml" href={`${basePath}/favicon.svg`} />
@@ -509,13 +530,6 @@ const isServicesActive = services.some(s => currentPath === s.href);
   }
   .nav-links > li:last-child { border-bottom: none; padding-top: 1rem; }
   .nav-links.open > li { opacity: 1; transform: translateX(0); }
-  .nav-links.open > li:nth-child(1) { transition-delay: 0.07s; }
-  .nav-links.open > li:nth-child(2) { transition-delay: 0.13s; }
-  .nav-links.open > li:nth-child(3) { transition-delay: 0.19s; }
-  .nav-links.open > li:nth-child(4) { transition-delay: 0.25s; }
-  .nav-links.open > li:nth-child(5) { transition-delay: 0.31s; }
-  .nav-links.open > li:nth-child(6) { transition-delay: 0.37s; }
-  .nav-links.open > li:nth-child(7) { transition-delay: 0.43s; }
 
   .nav-inner { padding-left: 1.25rem; padding-right: 1.25rem; }
 
@@ -588,13 +602,24 @@ const isServicesActive = services.some(s => currentPath === s.href);
 
 /* ≤ 768px — footer stack */
 @media (max-width: 768px) {
-  .nav { padding: 0.75rem 0; }
-  .nav.scrolled { padding: 0.5rem 0; }
+  .nav, .nav.scrolled {
+    padding: .5rem 0;
+    background: rgba(21, 17, 13, .97);
+    border-bottom-color: var(--dark-border);
+  }
+  .nav-inner { padding-inline: 1rem; }
   .nav-logo { gap: 0.55rem; }
   .nav-logo-img { width: 30px; height: auto; }
   .nav-logo-text { font-size: 1.4rem; }
-  .nav-links { padding: 0.5rem 1rem 1rem; }
-  .footer-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .nav-toggle { align-items: center; background: var(--dark-card); border: 1px solid var(--dark-border-2); border-radius: .4rem; }
+  .nav-links { padding: .35rem 1rem 1rem; max-height: calc(100svh - 61px); }
+  .nav-link { justify-content: flex-start; padding: .7rem .75rem; }
+  .nav-dropdown-trigger { justify-content: space-between; }
+  .nav-item-dropdown:not(.open) .nav-dropdown { visibility: hidden; }
+  .nav-cta { margin-left: 0; }
+  .footer { margin-top: 2rem; }
+  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; }
+  .footer-brand { grid-column: 1 / -1; }
   .footer-bottom { flex-direction: column; gap: 1rem; text-align: center; }
   .footer-bottom-links { justify-content: center; }
   .footer-col ul { gap: 0.5rem; }
@@ -607,6 +632,9 @@ const isServicesActive = services.some(s => currentPath === s.href);
   .footer-bottom-links { flex-wrap: wrap; gap: 1rem; }
   .nav-cta { font-size: 0.95rem; padding: 0.7rem 1.25rem; }
   .footer-col a, .footer-col span { overflow-wrap: anywhere; }
+}
+@media (max-width: 360px) {
+  .footer-grid { grid-template-columns: 1fr; }
 }
 </style>
 

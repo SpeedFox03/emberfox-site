@@ -1,0 +1,35 @@
+---
+import LocalWebLayout from '../layouts/LocalWebLayout.astro';
+import { projects } from '../data/projects';
+
+const services = [
+  {
+    title: 'Un site pour présenter votre activité',
+    text: 'Présentez vos prestations, montrez vos réalisations et permettez aux clients de vous envoyer une demande de devis depuis leur téléphone. Un site vitrine est souvent le bon point de départ pour un artisan, un commerce ou un indépendant.',
+    href: '/creation-site-vitrine/',
+    link: 'Découvrir la création de sites vitrines',
+  },
+  {
+    title: 'Un site à faire évoluer',
+    text: 'Vous avez déjà un site ? On peut partir de ce qui vous sert aujourd’hui et revoir les pages difficiles à lire sur mobile, la présentation de vos services ou le parcours jusqu’à la prise de contact.',
+    href: '/refonte-site-web/',
+    link: 'Préparer la refonte de mon site',
+  },
+  {
+    title: 'Un budget avant de démarrer',
+    text: 'Choisissez le nombre de pages, les options utiles et le mode de paiement. Le configurateur calcule une estimation et affiche la différence entre un achat unique et un abonnement avec suivi.',
+    href: '/prix-site-internet/',
+    link: 'Comparer les tarifs de création',
+  },
+];
+---
+<LocalWebLayout
+  city="Ciney"
+  description="Développeur web indépendant basé à Ciney. Création et refonte de sites pour artisans, commerces et petites entreprises. Estimez votre budget en ligne."
+  intro="Je suis Jordan, développeur web indépendant basé à Ciney. J’accompagne les artisans, les commerces et les petites entreprises du Condroz dans la création ou la refonte de leur site, du premier échange à la mise en ligne."
+  action={{ href: '/Sites-web#configurateur', label: 'Estimer le prix de mon site' }}
+  servicesHeading="Création et refonte de sites web à Ciney"
+  services={services}
+  project={projects[0]}
+  projectText="Pour ce site d’artisan peintre, les prestations et les photos de chantiers aident les visiteurs à se faire une idée du travail avant d’envoyer leur demande de devis."
+/>

@@ -1,0 +1,35 @@
+---
+import LocalWebLayout from '../layouts/LocalWebLayout.astro';
+import { immoChat } from '../data/projects';
+
+const services = [
+  {
+    title: 'Création de sites web',
+    text: 'Pour un cabinet, une association ou une PME, un site permet de rendre vos services faciles à comprendre et de réunir au même endroit les informations utiles avant une prise de contact.',
+    href: '/Sites-web',
+    link: 'Découvrir les sites web sur mesure',
+  },
+  {
+    title: 'Applications web sur mesure',
+    text: 'Si votre équipe ressaisit les mêmes informations dans plusieurs outils ou suit ses demandes à la main, on peut concevoir une application autour de ce parcours et commencer par l’étape qui vous prend le plus de temps.',
+    href: '/Applications',
+    link: 'Explorer le développement d’applications',
+  },
+  {
+    title: 'Boutique en ligne',
+    text: 'Pour un commerce namurois qui veut vendre au-delà du magasin, on prépare les catégories, le paiement et le suivi des commandes autour de votre catalogue et de vos modes de livraison.',
+    href: '/creation-boutique-en-ligne/',
+    link: 'Préparer ma boutique en ligne',
+  },
+];
+---
+<LocalWebLayout
+  city="Namur"
+  description="Création de sites et d’applications web pour les indépendants et les PME de Namur. Échangez avec Jordan, développeur freelance basé à Ciney."
+  intro="Vous lancez un site professionnel ou avez besoin d’un outil pour votre équipe à Namur ? Depuis Ciney, j’accompagne les indépendants et les PME namuroises avec un suivi direct, de la conception à la livraison."
+  action={{ href: '/Contact', label: 'Parler de mon projet web' }}
+  servicesHeading="Sites professionnels et applications web à Namur"
+  services={services}
+  project={immoChat}
+  projectText="ImmoChat montre comment une application web peut simplifier une tâche précise. Les visiteurs décrivent leur recherche de logement dans une conversation et retrouvent des biens classés selon leurs critères."
+/>
