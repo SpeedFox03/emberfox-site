@@ -23,7 +23,7 @@ const socialImage = new URL('/social-card.png', Astro.site);
 const homepage = new URL('/', Astro.site);
 const business = {
   '@context': 'https://schema.org',
-  '@type': 'LocalBusiness',
+  '@type': 'Organization',
   '@id': `${homepage}#entreprise`,
   name: 'Enkotech',
   url: String(homepage),
@@ -31,13 +31,6 @@ const business = {
   logo: String(new URL('/logo.svg', homepage)),
   telephone: '+32498377455',
   email: 'contact@enkotech.be',
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: 'Quai de l’Industrie 24, boîte 0011',
-    postalCode: '5590',
-    addressLocality: 'Ciney',
-    addressCountry: 'BE',
-  },
   areaServed: ['Ciney', 'Namur', 'Dinant', 'Belgique'],
 };
 const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: business.name, url: business.url };
