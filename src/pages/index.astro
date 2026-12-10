@@ -10,6 +10,7 @@ import PhoneLight from 'phosphor-astro/PhoneLight.astro';
 import TargetLight from 'phosphor-astro/TargetLight.astro';
 import HandshakeLight from 'phosphor-astro/HandshakeLight.astro';
 import HeartLight from 'phosphor-astro/HeartLight.astro';
+import MapPinLight from 'phosphor-astro/MapPinLight.astro';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -76,32 +77,30 @@ const whyItems = [
         <h1 class="hero-title display-font">
           <span class="hero-title-line">Votre site web,</span>
           <span class="hero-title-line fire-text">À votre image.</span>
-          <span class="hero-title-line">Un suivi humain.</span>
+          <span class="hero-title-line desktop-copy">Un suivi humain.</span>
         </h1>
-        <p class="hero-sub">
+        <p class="hero-sub desktop-copy">
           J’accompagne les indépendants et petites entreprises depuis Ciney :
           un site professionnel, un budget clair et la même personne de la conception au suivi.
+        </p>
+        <p class="hero-sub mobile-copy">
+          Pour indépendants et petites entreprises. Je vous accompagne du devis à la mise en ligne.
         </p>
         <div class="hero-actions">
           <a href={`${base}/Sites-web#configurateur`} class="btn-fire">
             Configurer mon site
             <ArrowRightLight width={16} height={16} />
           </a>
-          <a href="#services" class="btn-outline">Voir les services</a>
+          <a href="#services" class="btn-outline desktop-copy">Voir les services</a>
+          <a href="#realisation" class="hero-project-link mobile-copy">Voir une réalisation</a>
         </div>
-        <!-- Stats visibles seulement sur mobile (terminal masqué) -->
-        <div class="hero-stats">
-          {stats.map(s => (
-            <div class="stat">
-              <span class="stat-value fire-text display-font">{s.value}</span>
-              <span class="stat-label">{s.label}</span>
-            </div>
-          ))}
-        </div>
+        <ul class="hero-reassurance">
+          <li><MapPinLight width={18} height={18} aria-hidden="true" /> Basé à Ciney</li>
+          <li><HandshakeLight width={18} height={18} aria-hidden="true" /> Sans engagement</li>
+        </ul>
       </div>
 
       <div class="hero-visual">
-        <!-- Logo BEFORE card in DOM → behind card without z-index tricks -->
         <div class="hero-logo-float" aria-hidden="true">
           <img src={`${base}/logo.svg`} alt="" width="480" height="640" class="fox-float-img" />
         </div>
@@ -152,27 +151,30 @@ const whyItems = [
 
   </section>
 
-  <section class="section featured-project">
+  <section class="section featured-project" id="realisation" aria-labelledby="featured-title">
     <div class="container featured-grid">
       <a href="/Projets/moment-d-art" class="featured-image" aria-label="Découvrir la réalisation Moment D. Art">
         <ProjectImage source="/images/projects/moment-d-art/01.png" alt="Aperçu du site Moment D. Art, artisan peintre" sizes="(max-width: 768px) 100vw, 55vw" />
       </a>
-      <div>
-        <p class="section-pre mono-font fire-text">- Une réalisation À découvrir</p>
-        <h2 class="display-font">Moment D. Art</h2>
+      <div class="featured-copy">
+        <p class="section-pre mono-font fire-text desktop-copy">- Une réalisation À découvrir</p>
+        <p class="section-pre mono-font fire-text mobile-copy">Une réalisation à découvrir</p>
+        <h2 class="display-font" id="featured-title">Moment D. Art</h2>
         <p>Un site vitrine pour présenter le travail d’un artisan peintre, ses prestations et ses réalisations, avec un accès direct à la demande de devis.</p>
-        <a href="/Projets/moment-d-art" class="btn-outline">Découvrir le projet</a>
-        <a href="https://www.momentdart.be" class="featured-live" target="_blank" rel="noopener noreferrer">Visiter le site ↗</a>
+        <div class="featured-actions">
+          <a href="/Projets/moment-d-art" class="btn-outline">Découvrir le projet</a>
+          <a href="https://www.momentdart.be" class="featured-live" target="_blank" rel="noopener noreferrer">Visiter le site ↗</a>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- SERVICES -->
-  <section class="section" id="services">
+  <section class="section" id="services" aria-labelledby="services-title">
     <div class="container">
       <div class="section-header fade-in">
         <p class="section-pre mono-font fire-text">- Services</p>
-        <h2 class="display-font" style="font-size:clamp(2.5rem,5vw,4rem)">Ce que je propose</h2>
+        <h2 class="display-font" id="services-title">Ce que je propose</h2>
         <div class="fire-divider"></div>
         <p class="section-desc">Une expertise complète pour répondre à tous vos besoins numériques et matériels.</p>
       </div>
@@ -184,13 +186,15 @@ const whyItems = [
               {s.configurator && <span class="service-configurator mono-font">Configurateur disponible</span>}
             </div>
             <div class="service-icon-wrap">
-              <s.icon width={32} height={32} class="service-icon" />
+              <s.icon width={32} height={32} class="service-icon" aria-hidden="true" />
             </div>
-            <h3 class="display-font" style="font-size:2rem;margin:0.75rem 0 0.5rem">{s.title}</h3>
-            <p style="color:var(--text-secondary);font-size:0.95rem;flex:1">{s.desc}</p>
+            <div class="service-copy">
+              <h3 class="display-font">{s.title}</h3>
+              <p>{s.desc}</p>
+            </div>
             <div class="service-footer">
               <span class="service-arrow">
-                <ArrowRightLight width={20} height={20} />
+                <ArrowRightLight width={20} height={20} aria-hidden="true" />
               </span>
             </div>
           </a>
@@ -207,9 +211,12 @@ const whyItems = [
           <p class="section-pre mono-font fire-text">- Pourquoi Enkotech ?</p>
           <h2 class="display-font" style="font-size:clamp(2.5rem,4vw,3.5rem)">Votre activité,<br/>mon point de départ</h2>
           <div class="fire-divider"></div>
-          <p style="color:var(--text-secondary);margin-bottom:2rem;line-height:1.8">
+          <p class="why-intro desktop-copy">
             Je suis <a class="local-link" href="/developpeur-web-ciney/">développeur web à Ciney</a> et j’accompagne aussi les <a class="local-link" href="/developpeur-web-namur/">projets web à Namur</a>.
             Pour votre site, vous échangez avec la personne qui le conçoit et le fait évoluer.
+          </p>
+          <p class="why-intro mobile-copy">
+            Je suis Jordan Jacob, <a class="local-link" href="/developpeur-web-ciney/">développeur web à Ciney</a>. J’accompagne aussi les <a class="local-link" href="/developpeur-web-namur/">projets web à Namur</a>.
           </p>
           <a href={`${base}/Contact`} class="btn-fire">
             Me contacter
@@ -218,7 +225,7 @@ const whyItems = [
         </div>
         <div class="why-right">
           {whyItems.map((item, i) => (
-            <div class="why-item fade-in" style={`transition-delay:${i * 0.1}s`}>
+            <div class:list={['why-item', 'fade-in', { 'desktop-copy': item.icon === HeartLight }]} style={`transition-delay:${i * 0.1}s`}>
               <div class="why-icon-wrap" aria-hidden="true"><item.icon width={24} height={24} /></div>
               <div class="why-content">
                 <strong class="display-font" style="font-size:1.3rem;color:var(--ember-3)">{item.title}</strong>
@@ -237,7 +244,7 @@ const whyItems = [
       <div class="cta-inner">
         <div class="cta-glow"></div>
         <div>
-          <p class="mono-font fire-text" style="font-size:0.8rem;letter-spacing:0.2em;margin-bottom:0.5rem">- Prêt à démarrer ?</p>
+          <p class="cta-pre mono-font fire-text" style="font-size:0.8rem;letter-spacing:0.2em;margin-bottom:0.5rem">- Prêt à démarrer ?</p>
           <h2 class="display-font" style="font-size:clamp(2rem,4vw,3rem)">Lançons votre projet</h2>
           <p style="color:var(--text-secondary);margin-top:0.25rem">Estimation gratuite · Réponse sous 24 h ouvrables</p>
         </div>
@@ -367,13 +374,7 @@ const whyItems = [
   animation: title-in 0.8s ease 0.3s both;
 }
 .hero-actions .btn-fire, .hero-actions .btn-outline { font-size: 20px; padding: 17.5px 25px; }
-/* Stats masquées sur desktop — déjà présentes dans le terminal */
-.hero-stats {
-  display: none;
-}
-.stat { display: flex; flex-direction: column; }
-.stat-value { font-size: 1.8rem; line-height: 1; }
-.stat-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem; letter-spacing: 0.05em; }
+.mobile-copy, .hero-reassurance { display: none; }
 
 /* HERO VISUAL */
 .hero-visual {
@@ -520,6 +521,7 @@ const whyItems = [
 
 /* SERVICES */
 .section-header { margin-bottom: 3rem; }
+.section-header h2 { font-size: clamp(2.5rem, 5vw, 4rem); }
 .section-pre { font-size: 0.78rem; letter-spacing: 0.22em; margin-bottom: 0.5rem; }
 .section-desc { color: var(--text-secondary); max-width: 480px; margin-top: 1rem; }
 
@@ -558,7 +560,9 @@ const whyItems = [
   color: var(--ember-3);
   text-transform: uppercase;
 }
-.service-icon-wrap { }
+.service-copy { display: contents; }
+.service-copy h3 { font-size: 2rem; margin: .75rem 0 .5rem; }
+.service-copy p { color: var(--text-secondary); font-size: .95rem; flex: 1; }
 .service-icon {
   color: var(--ember-2);
   opacity: 0.7;
@@ -579,6 +583,7 @@ const whyItems = [
 /* WHY */
 .why-section { background: var(--dark-card); border-top: 1px solid var(--dark-border); border-bottom: 1px solid var(--dark-border); }
 .why-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+.why-intro { color: var(--text-secondary); margin-bottom: 2rem; line-height: 1.8; }
 .why-right { display: flex; flex-direction: column; gap: 2.5rem; }
 .why-item { display: flex; gap: 1.5rem; align-items: flex-start; }
 .why-icon-wrap { padding-top: 0.1rem; color: var(--ember-3); flex-shrink: 0; }
@@ -624,62 +629,180 @@ const whyItems = [
   .dash-card { max-width: 520px; margin-inline: auto; }
 }
 
-/* ≤ 768px — grilles générales */
+/* Mobile */
 @media (max-width: 768px) {
-  .hero { padding: 5.75rem 0 2.5rem; }
-  .hero-visual { display: none; }
-  .hero-title { margin-bottom: 1rem; line-height: .96; }
-  .hero-sub { font-size: 1.05rem; line-height: 1.55; margin-bottom: 1.4rem; max-width: 46ch; }
-  .hero-actions { gap: .6rem; }
-  .hero-title, .hero-sub, .hero-actions { animation: none; }
-  .hero-actions .btn-fire, .hero-actions .btn-outline { font-size: 1.05rem; padding: .75rem 1rem; min-height: 48px; }
-  .hero-orb.orb-1, .hero-orb.orb-2, .hero-orb.orb-3 { display: none; }
-  .hero-bg { background: radial-gradient(ellipse at 86% 12%, #51220e 0%, transparent 64%); }
-  .hero-grid { background-size: 32px 32px; mask-image: linear-gradient(#000 20%, transparent 85%); }
-  .hero-stats {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1px;
-    margin-top: 1.25rem;
-    border: 1px solid var(--dark-border-2);
-    background: var(--dark-border);
+  .desktop-copy { display: none; }
+  .mobile-copy { display: block; }
+  .hero { padding: 4.5rem 0 1.75rem; }
+  .hero-content { max-width: 32rem; }
+  .hero-copy {
+    position: relative;
+    z-index: 1;
+    padding-top: clamp(6.75rem, 27vw, 8.5rem);
+    text-align: center;
   }
-  .stat { min-width: 0; padding: .75rem; background: var(--dark-card); }
-  .stat-value { font-size: 1.55rem; }
-  .stat-label { color: var(--text-secondary); line-height: 1.3; letter-spacing: 0; }
-  .services-grid { grid-template-columns: 1fr; }
-  .why-grid { grid-template-columns: 1fr; gap: 3rem; }
-  .why-right { gap: 1.75rem; }
-  .why-item { gap: 1rem; }
-  .cta-band { padding: 4rem 0; }
-  .cta-inner { flex-direction: column; align-items: flex-start; padding: 2.5rem; gap: 2rem; }
-  .cta-actions { width: 100%; flex-direction: column; }
+  .hero-visual {
+    position: absolute;
+    inset: 0 0 auto;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+  .hero-logo-float {
+    position: static;
+    display: grid;
+    place-items: center;
+    transform: none;
+  }
+  .fox-float-img {
+    width: clamp(10rem, 50vw, 14rem);
+    height: auto;
+    opacity: .38;
+    filter: none;
+    mask-image: linear-gradient(#000 12%, #000c 44%, transparent 92%);
+    animation: mobile-fox-float 4s ease-in-out;
+  }
+  .dash-card { display: none; }
+  .hero-title { font-size: clamp(2.7rem, 13vw, 4.6rem); line-height: .99; margin-bottom: .8rem; }
+  .hero-sub { font-size: 1rem; line-height: 1.55; margin: 0 auto 1.2rem; max-width: 36ch; text-wrap: pretty; }
+  .hero-actions { flex-direction: column; align-items: center; gap: .12rem; }
+  .hero-title, .hero-sub, .hero-actions { animation: none; }
+  .hero-actions .btn-fire {
+    display: grid;
+    grid-template-columns: 18px 1fr 18px;
+    align-items: center;
+    width: 100%;
+    min-height: 52px;
+    padding: .7rem 1rem;
+    border-radius: .6rem;
+    clip-path: none;
+    font: 750 1rem/1.35 'DM Sans Variable', sans-serif;
+    letter-spacing: 0;
+  }
+  .hero-actions .btn-fire::before { content: ''; }
+  .hero-actions .btn-fire svg { width: 18px; height: 18px; }
+  .hero-project-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: .5rem;
+    color: var(--text-primary);
+    font-size: .9rem;
+    text-underline-offset: .24em;
+    text-decoration-color: var(--ember-3);
+  }
+  .hero-orb.orb-1, .hero-orb.orb-2, .hero-orb.orb-3 { display: none; }
+  .hero-bg { background: radial-gradient(ellipse at 50% 16%, #401f13 0%, transparent 58%); }
+  .hero-grid { background-size: 36px 36px; mask-image: linear-gradient(#000 20%, transparent 65%); }
+  .hero-scanline {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #ff985675 50%, transparent);
+    box-shadow: 0 0 12px #f66b2529;
+    animation: mobile-scan 4.5s ease-in-out both;
+  }
+  .hero-reassurance {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .55rem 1rem;
+    list-style: none;
+    padding-top: .9rem;
+    margin-top: .45rem;
+    border-top: 1px solid var(--dark-border);
+    color: var(--text-secondary);
+    font-size: .82rem;
+  }
+  .hero-reassurance li { display: flex; align-items: center; gap: .4rem; }
+  .hero-reassurance svg { color: var(--ember-gold); flex-shrink: 0; }
+
+  .section { padding-block: 2.75rem; }
+  .section-header { margin-bottom: 1.25rem; }
+  .section-header h2 { font-size: clamp(2.35rem, 8vw, 3.25rem); }
+  .section-header .section-pre, .section-header .fire-divider, .section-desc, .service-header { display: none; }
+  .services-grid { grid-template-columns: 1fr; gap: .65rem; }
+  .service-card {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .8rem;
+    min-height: 5.5rem;
+    padding: .85rem;
+    border-radius: .65rem;
+    clip-path: none;
+  }
+  .service-icon-wrap {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: .45rem;
+    background: #ff8c0012;
+  }
+  .service-icon { width: 1.4rem; height: 1.4rem; opacity: 1; color: var(--ember-3); }
+  .service-copy { display: block; }
+  .service-copy h3 { margin: 0 0 .2rem; font-size: 1.5rem; }
+  .service-copy p { font-size: .85rem; line-height: 1.4; }
+  .service-footer { margin: 0; padding: 0; }
+  .why-grid { grid-template-columns: 1fr; gap: 1.75rem; }
+  .why-intro { margin-bottom: 1.1rem; line-height: 1.55; }
+  .why-right { gap: 0; }
+  .why-item { gap: .8rem; padding-block: .8rem; border-top: 1px solid var(--dark-border); }
+  .cta-band { padding: 2.5rem 0 0; }
+  .cta-inner { flex-direction: column; align-items: stretch; padding: 1.5rem 1.15rem; gap: 1.15rem; border-radius: .85rem; clip-path: none; }
+  :is(.why-left, .cta-actions) :is(.btn-fire, .btn-outline) {
+    font: 700 .95rem/1.35 'DM Sans Variable', sans-serif;
+    letter-spacing: 0;
+    border-radius: .55rem;
+    clip-path: none;
+  }
+  .cta-pre { display: none; }
+  .cta-actions { flex-direction: column; gap: .55rem; }
   .cta-actions .btn-fire,
   .cta-actions .btn-outline { width: 100%; justify-content: center; }
 }
 
-/* ≤ 480px — mobile compact */
-@media (max-width: 480px) {
-  .hero-title { font-size: clamp(2.45rem, 12.35vw, 3.6rem); }
-  .hero-actions { flex-direction: column; }
-  .hero-actions .btn-fire,
-  .hero-actions .btn-outline { width: 100%; justify-content: center; }
-  .hero-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  /* Services */
-  .service-card { padding: 1.25rem; min-height: unset; }
-  .service-header { margin-bottom: .7rem; }
-  .service-footer { padding-top: .75rem; }
-  .why-item { align-items: stretch; }
-  /* CTA */
-  .cta-inner { padding: 1.75rem 1.25rem; }
+@keyframes mobile-fox-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
 }
+@keyframes mobile-scan {
+  0% { top: 4%; opacity: 0; }
+  20% { opacity: .8; }
+  75% { opacity: .55; }
+  100% { top: 96%; opacity: 0; }
+}
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .fox-float-img { animation: none; }
+  .hero-scanline { display: none; }
+}
+
 .featured-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; align-items: center; }
 .featured-image { display: block; overflow: hidden; border: 1px solid var(--dark-border-2); border-top: 2px solid var(--ember-2); }
 .featured-image :global(img) { width: 100%; height: auto; display: block; }
 .featured-grid h2 { font-size: clamp(2.5rem,4vw,3.5rem); margin-bottom: 1rem; }
 .featured-grid p:not(.section-pre) { color: var(--text-secondary); line-height: 1.8; margin-bottom: 1.5rem; }
+.featured-actions { display: contents; }
 .featured-live { display: inline-block; margin: 1rem; color: var(--ember-3); }
-@media (max-width: 768px) { .featured-grid { grid-template-columns: 1fr; gap: 1.5rem; } }
+@media (max-width: 768px) {
+  .featured-project { padding-top: 0; --project-radius: .85rem; }
+  .featured-grid { grid-template-columns: 1fr; gap: 0; max-width: 32rem; }
+  .featured-image { border-radius: var(--project-radius) var(--project-radius) 0 0; }
+  .featured-copy {
+    padding: 1.15rem;
+    background: var(--dark-card);
+    border: 1px solid var(--dark-border-2);
+    border-top: 0;
+    border-radius: 0 0 var(--project-radius) var(--project-radius);
+  }
+  .featured-grid h2 { font-size: 2.5rem; margin-bottom: .5rem; }
+  .featured-grid p:not(.section-pre) { font-size: .95rem; line-height: 1.55; margin-bottom: .85rem; }
+  .featured-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; }
+  .featured-actions .btn-outline {
+    padding: .55rem .7rem;
+    font: 700 .85rem/1.35 'DM Sans Variable', sans-serif;
+    letter-spacing: 0;
+    clip-path: none;
+    border-radius: .45rem;
+  }
+  .featured-live { display: inline-flex; align-items: center; min-height: 44px; margin: 0; font-size: .9rem; text-underline-offset: .2em; }
+}
 </style>

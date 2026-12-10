@@ -99,6 +99,7 @@ const isServicesActive = services.some(s => currentPath === s.href);
         <span class="nav-logo-text"><span class="fire-text">ENKO</span>TECH</span>
       </a>
 
+      <a href={`${basePath}/Contact`} class="nav-contact" aria-current={currentPath.replace(/\/$/, '') === '/Contact' ? 'page' : undefined}>Contact</a>
       <button
         class="nav-toggle"
         id="navToggle"
@@ -329,7 +330,7 @@ const isServicesActive = services.some(s => currentPath === s.href);
 .nav-link:hover, .nav-link.active { color: var(--text-primary); }
 .nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); }
 .nav-cta { font-size: 1rem; padding: 0.65rem 1.4rem; margin-left: 0.5rem; }
-.nav-toggle { display: none; }
+.nav-toggle, .nav-contact { display: none; }
 
 /* SERVICES DROPDOWN */
 .nav-item-dropdown { position: relative; }
@@ -600,11 +601,24 @@ const isServicesActive = services.some(s => currentPath === s.href);
     background: rgba(21, 17, 13, .97);
     border-bottom-color: var(--dark-border);
   }
-  .nav-inner { padding-inline: 1rem; }
-  .nav-logo { gap: 0.55rem; }
+  .nav-inner { padding-inline: 1rem; gap: .55rem; }
+  .nav-logo { gap: 0.55rem; margin-right: auto; min-height: 44px; }
   .nav-logo-img { width: 30px; height: auto; }
   .nav-logo-text { font-size: 1.4rem; }
-  .nav-toggle { align-items: center; background: var(--dark-card); border: 1px solid var(--dark-border-2); border-radius: .4rem; }
+  .nav-contact {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: .75rem;
+    border: 1px solid var(--dark-border-2);
+    border-radius: .45rem;
+    color: var(--text-primary);
+    font-weight: 650;
+    font-size: .85rem;
+    text-decoration: none;
+  }
+  .nav-contact[aria-current], .nav-contact:hover { color: var(--ember-gold); border-color: var(--ember-2); }
+  .nav-toggle { flex-shrink: 0; align-items: center; background: var(--dark-card); border: 1px solid var(--dark-border-2); border-radius: .45rem; }
   .nav-links { padding: .35rem 1rem 1rem; max-height: calc(100svh - 61px); }
   .nav-link { justify-content: flex-start; padding: .7rem .75rem; }
   .nav-dropdown-trigger { justify-content: space-between; }
