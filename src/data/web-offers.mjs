@@ -1,6 +1,6 @@
 export const offers = [
   {
-    id: 'landing', title: 'Landing page', kicker: 'Pour lancer une offre',
+    id: 'landing', title: 'Landing page',
     launch: 150, monthly: 75, purchase: 600,
     features: ['Une page sur mesure', 'Hébergement & maintenance', 'SEO essentiel', 'Formulaire de contact', '1 h de modifications / mois', 'Refonte offerte après 5 ans'],
     quantity: { label: 'Sections supplémentaires', unit: 'section', monthly: 5, purchase: 50, max: 8 },
@@ -12,7 +12,7 @@ export const offers = [
     ],
   },
   {
-    id: 'site', title: 'Site 4 pages', kicker: 'Pour présenter votre activité',
+    id: 'site', title: 'Site 4 pages',
     launch: 250, monthly: 125, purchase: 1200, highlight: true,
     features: ['4 pages sur mesure', 'Hébergement, sécurité & sauvegardes', 'SEO essentiel', 'Formulaire & statistiques', '2 h de modifications / mois', 'Refonte offerte après 5 ans'],
     quantity: { label: 'Pages supplémentaires', unit: 'page', monthly: 10, purchase: 100, max: 20 },
@@ -25,7 +25,7 @@ export const offers = [
     ],
   },
   {
-    id: 'ecommerce', title: 'E-commerce', kicker: 'Pour vendre en ligne',
+    id: 'ecommerce', title: 'E-commerce',
     launch: 500, monthly: 195, purchase: 2400,
     features: ['Boutique jusqu’à 20 produits', 'Paiement sécurisé', 'Commandes & stock', 'Hébergement & maintenance', '3 h de modifications / mois', 'Refonte offerte après 5 ans'],
     quantity: { label: 'Packs de 10 produits en plus', unit: 'pack', monthly: 12, purchase: 120, max: 20 },
