@@ -5,6 +5,8 @@ import '@fontsource/bebas-neue/latin-400.css';
 import '@fontsource-variable/jetbrains-mono/wght.css';
 import CookieConsent from '../components/CookieConsent.astro';
 import GoogleTagManager from '../components/GoogleTagManager.astro';
+import ThemePicker from '../components/ThemePicker.astro';
+import themeScript from '../scripts/theme.js?raw';
 import EnvelopeLight from 'phosphor-astro/EnvelopeLight.astro';
 import PhoneLight from 'phosphor-astro/PhoneLight.astro';
 
@@ -57,6 +59,7 @@ const isServicesActive = services.some(s => currentPath === s.href);
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
+  <script is:inline data-theme-init set:html={themeScript}></script>
   <GoogleTagManager />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{pageTitle}</title>
@@ -152,6 +155,7 @@ const isServicesActive = services.some(s => currentPath === s.href);
         ))}
         <li><a href={`${basePath}/Sites-web#configurateur`} class="btn-fire nav-cta">Configurer mon site</a></li>
       </ul>
+      <ThemePicker />
     </div>
   </nav>
 
@@ -226,7 +230,7 @@ const isServicesActive = services.some(s => currentPath === s.href);
   top: -100%;
   left: 1rem;
   padding: 0.75rem 1.5rem;
-  background: var(--ember-1);
+  background: var(--gradient-fire);
   color: #0A0804;
   font-family: 'Bebas Neue', sans-serif;
   font-size: 1rem;
@@ -264,7 +268,7 @@ const isServicesActive = services.some(s => currentPath === s.href);
   border-bottom: 1px solid transparent;
 }
 .nav.scrolled {
-  background: rgba(21, 17, 13, 0.92);
+  background: color-mix(in srgb, var(--dark-bg) 92%, transparent);
   backdrop-filter: blur(20px) saturate(180%);
   border-bottom-color: var(--dark-border);
   padding: 0.875rem 0;
@@ -301,6 +305,7 @@ const isServicesActive = services.some(s => currentPath === s.href);
 }
 .nav-links {
   display: flex;
+  margin: 0 1rem 0 auto;
   align-items: center;
   gap: 0.1rem;
   list-style: none;
@@ -354,7 +359,7 @@ const isServicesActive = services.some(s => currentPath === s.href);
   transform: translateX(-50%) translateY(-6px);
   min-width: 200px;
   list-style: none;
-  background: rgba(21, 17, 13, 0.98);
+  background: color-mix(in srgb, var(--dark-bg) 98%, transparent);
   border: 1px solid var(--dark-border-2);
   border-top: 1px solid rgba(255,140,0,0.25);
   backdrop-filter: blur(20px) saturate(180%);
@@ -493,10 +498,11 @@ const isServicesActive = services.some(s => currentPath === s.href);
 @media (max-width: 1200px) {
   .nav-links {
     display: grid;
+    margin: 0;
     grid-template-columns: minmax(0, 1fr);
     position: absolute;
     top: 100%; left: 0; right: 0;
-    background: rgba(21, 17, 13, 0.98);
+    background: color-mix(in srgb, var(--dark-bg) 98%, transparent);
     padding: 1rem 1.5rem 1.5rem;
     gap: 0;
     border-bottom: 1px solid var(--dark-border);
@@ -571,6 +577,7 @@ const isServicesActive = services.some(s => currentPath === s.href);
 
   .nav-toggle {
     display: flex;
+    order: 1;
     flex-direction: column;
     justify-content: center;
     gap: 5px;
@@ -598,7 +605,7 @@ const isServicesActive = services.some(s => currentPath === s.href);
 @media (max-width: 768px) {
   .nav, .nav.scrolled {
     padding: .5rem 0;
-    background: rgba(21, 17, 13, .97);
+    background: color-mix(in srgb, var(--dark-bg) 97%, transparent);
     border-bottom-color: var(--dark-border);
   }
   .nav-inner { padding-inline: 1rem; gap: .55rem; }
@@ -640,6 +647,12 @@ const isServicesActive = services.some(s => currentPath === s.href);
   .nav-cta { font-size: 0.95rem; padding: 0.7rem 1.25rem; }
   .footer-col a, .footer-col span { overflow-wrap: anywhere; }
 }
+@media (max-width: 375px) {
+  .nav-inner { padding-inline: .65rem; gap: .35rem; }
+  .nav-contact { padding-inline: .45rem; }
+  .nav-logo { gap: .3rem; }
+  .nav-logo-text { font-size: 1.2rem; }
+}
 @media (max-width: 360px) {
   .footer-grid { grid-template-columns: 1fr; }
 }
@@ -650,6 +663,7 @@ const nav = document.getElementById('nav');
 const toggle = document.getElementById('navToggle');
 const links = document.getElementById('navLinks');
 const cursor = document.getElementById('cursorGlow');
+const themePicker = document.querySelector<HTMLDetailsElement>('#themePicker')!;
 
 // Nav scroll
 window.addEventListener('scroll', () => {
@@ -675,6 +689,13 @@ function closeMenu() {
 toggle?.addEventListener('click', () => {
   links?.classList.contains('open') ? closeMenu() : openMenu();
 });
+
+themePicker.querySelector('summary')?.addEventListener('click', closeMenu);
+function dismissTheme(event: Event) {
+  if (!themePicker.contains(event.target as Node)) themePicker.open = false;
+}
+document.addEventListener('click', dismissTheme);
+document.addEventListener('focusin', dismissTheme);
 
 // Close on nav link click (mobile UX) — but not the services toggle
 links?.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
@@ -704,6 +725,11 @@ servicesItem?.addEventListener('focusout', (event) => { if (!servicesItem.contai
 // Close on Escape key
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
+    if (themePicker.open) {
+      themePicker.open = false;
+      themePicker.querySelector('summary')?.focus();
+      return;
+    }
     closeMenu();
     toggle?.focus();
   }

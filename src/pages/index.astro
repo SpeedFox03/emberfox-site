@@ -285,9 +285,9 @@ const whyItems = [
   filter: blur(80px);
   opacity: 0.12;
 }
-.orb-1 { width: 700px; height: 700px; background: var(--ember-1); top: -200px; left: -100px; }
-.orb-2 { width: 500px; height: 500px; background: var(--ember-3); bottom: -150px; right: 20%; }
-.orb-3 { width: 300px; height: 300px; background: var(--ember-gold); top: 30%; right: 10%; }
+.orb-1 { width: 700px; height: 700px; background: #ff4500; top: -200px; left: -100px; }
+.orb-2 { width: 500px; height: 500px; background: #ff8c00; bottom: -150px; right: 20%; }
+.orb-3 { width: 300px; height: 300px; background: #ffb830; top: 30%; right: 10%; }
 .hero-grid {
   position: absolute; inset: 0;
   background-image:
@@ -390,11 +390,11 @@ const whyItems = [
   z-index: 2;
   width: 100%;
   max-width: 600px;
-  aspect-ratio: 1.08;
+  min-height: min(40vw, 556px);
   display: flex;
   flex-direction: column;
   margin-left: auto;
-  background: rgba(29, 22, 17, 0.88);
+  background: color-mix(in srgb, var(--dark-card) 88%, transparent);
   border: 1px solid var(--dark-border);
   border-radius: 0;
   overflow: hidden;
@@ -454,7 +454,7 @@ const whyItems = [
   flex-direction: column;
   min-width: 0;
   gap: 10px;
-  padding: 22.5px 25px;
+  padding: 22.5px clamp(12px, 3vw - 15px, 25px);
   border-right: 1px solid var(--dark-border);
 }
 .dash-info-cell:last-child { border-right: none; }
@@ -663,7 +663,7 @@ const whyItems = [
     animation: mobile-fox-float 4s ease-in-out;
   }
   .dash-card { display: none; }
-  .hero-title { font-size: clamp(2.7rem, 13vw, 4.6rem); line-height: .99; margin-bottom: .8rem; }
+  .hero-title { --gradient-title: var(--gradient-text); font-size: clamp(2.7rem, 13vw, 4.6rem); line-height: .99; margin-bottom: .8rem; }
   .hero-sub { font-size: 1rem; line-height: 1.55; margin: 0 auto 1.2rem; max-width: 36ch; text-wrap: pretty; }
   .hero-actions { flex-direction: column; align-items: center; gap: .12rem; }
   .hero-title, .hero-sub, .hero-actions { animation: none; }
@@ -692,7 +692,7 @@ const whyItems = [
     text-decoration-color: var(--ember-3);
   }
   .hero-orb.orb-1, .hero-orb.orb-2, .hero-orb.orb-3 { display: none; }
-  .hero-bg { background: radial-gradient(ellipse at 50% 16%, #401f13 0%, transparent 58%); }
+  .hero-bg { background: radial-gradient(ellipse at 50% 16%, var(--mobile-glow) 0%, transparent 58%); }
   .hero-grid { background-size: 36px 36px; mask-image: linear-gradient(#000 20%, transparent 65%); }
   .hero-scanline {
     height: 1px;

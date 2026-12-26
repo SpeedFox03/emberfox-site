@@ -32,6 +32,72 @@ function runTagManager(window) {
   assert.equal(bootstrap.hasAttribute('type'), false, 'GTM bootstrap must run synchronously');
   window.eval(bootstrap.textContent);
 }
+function runTheme(window) {
+  const script = window.document.head.querySelector('script[data-theme-init]');
+  assert.ok(script && !script.hasAttribute('type') && !script.hasAttribute('src'));
+  window.eval(script.textContent);
+  window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+  return window.document.documentElement.dataset;
+}
+test('the default theme follows sunrise and sunset at Ciney in summer and winter', t => {
+  const window = setup(t);
+  let now = Date.parse('2026-06-21T03:15Z');
+  window.Date.now = () => now;
+  let transition;
+  let animations = 0;
+  window.document.startViewTransition = update => { animations++; update(); };
+  window.setTimeout = (callback, delay) => { transition = () => { now += delay; callback(); }; };
+  const state = runTheme(window);
+  assert.equal(state.theme, 'dark');
+  assert.equal(animations, 0);
+  transition();
+  assert.equal(state.theme, 'light');
+  assert.ok(now < Date.parse('2026-06-21T03:35Z'));
+  transition();
+  assert.equal(state.theme, 'dark');
+  assert.ok(Math.abs(now - Date.parse('2026-06-21T19:55Z')) < 10 * 60000);
+  now = Date.parse('2026-12-21T07:25Z');
+  window.document.dispatchEvent(new window.Event('visibilitychange'));
+  assert.equal(state.theme, 'dark');
+  transition();
+  assert.equal(state.theme, 'light');
+  assert.ok(now < Date.parse('2026-12-21T07:45Z'));
+  transition();
+  assert.equal(state.theme, 'dark');
+  assert.ok(Math.abs(now - Date.parse('2026-12-21T15:38Z')) < 10 * 60000);
+  assert.equal(animations, 4);
+  assert.equal(window.localStorage.getItem('enkotech-theme'), null);
+});
+test('theme override survives navigation and returning to automatic clears it', t => {
+  const window = setup(t);
+  window.Date.now = () => Date.parse('2026-12-21T12:00Z');
+  window.localStorage.setItem('enkotech-theme', 'dark');
+  let animations = 0;
+  window.document.startViewTransition = update => { animations++; update(); };
+  const state = runTheme(window);
+  const choice = mode => window.document.querySelector(`[data-theme-choice="${mode}"]`);
+  assert.equal(state.theme, 'dark');
+  assert.equal(choice('dark').getAttribute('aria-pressed'), 'true');
+  choice('light').click();
+  assert.equal(state.theme, 'light');
+  assert.equal(window.localStorage.getItem('enkotech-theme'), 'light');
+  choice('dark').click();
+  assert.equal(window.localStorage.getItem('enkotech-theme'), 'dark');
+  choice('auto').click();
+  assert.equal(state.theme, 'light');
+  assert.equal(choice('auto').getAttribute('aria-pressed'), 'true');
+  assert.equal(animations, 3);
+  assert.equal(window.localStorage.getItem('enkotech-theme'), null);
+});
+test('theme can be changed even with storage disabled', t => {
+  const window = setup(t);
+  window.Date.now = () => Date.parse('2026-06-21T22:00Z');
+  Object.defineProperty(window, 'localStorage', { get() { throw new Error('Storage unavailable'); } });
+  const state = runTheme(window);
+  assert.equal(state.theme, 'dark');
+  window.document.querySelector('[data-theme-choice="light"]').click();
+  assert.equal(state.theme, 'light');
+});
 function lastConsent(window) {
   return Array.from(window.dataLayer).filter(item => item[0] === 'consent').at(-1)[2];
 }

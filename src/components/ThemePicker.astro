@@ -1,0 +1,88 @@
+---
+import Sun from 'phosphor-astro/Sun.astro';
+import MoonStars from 'phosphor-astro/MoonStars.astro';
+import SunHorizon from 'phosphor-astro/SunHorizon.astro';
+import Check from 'phosphor-astro/CheckBold.astro';
+
+const choices = [
+  { value: 'auto', label: 'Automatique', Icon: SunHorizon },
+  { value: 'light', label: 'Clair', Icon: Sun },
+  { value: 'dark', label: 'Sombre', Icon: MoonStars },
+];
+---
+
+<details class="theme-picker" id="themePicker">
+  <summary aria-label="Choisir le thème" title="Choisir le thème">
+    <Sun class="sun" width={23} height={23} aria-hidden="true" />
+    <MoonStars class="moon" width={22} height={22} aria-hidden="true" />
+  </summary>
+  <div class="theme-options" role="group" aria-label="Thème du site">
+    {choices.map(({ value, label, Icon }) => (
+      <button type="button" data-theme-choice={value}>
+        <Icon width={20} height={20} aria-hidden="true" />
+        <span>{label}{value === 'auto' && <small>Selon le soleil à Ciney</small>}</span>
+        <Check class="check" width={16} height={16} aria-hidden="true" />
+      </button>
+    ))}
+  </div>
+</details>
+
+<style>
+  .theme-picker { position: relative; flex: none; }
+  :global(html:not([data-theme])) .theme-picker,
+  :global(html[data-theme="light"]) .moon,
+  :global(html[data-theme="dark"]) .sun { display: none; }
+  summary {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+    color: var(--ember-3);
+    border: 1px solid var(--dark-border-2);
+    border-radius: .45rem;
+    background: var(--dark-card);
+    transition: border-color .2s, background .2s;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover, details[open] summary {
+    border-color: var(--ember-2);
+    background: var(--dark-card-2);
+  }
+  .theme-options {
+    position: absolute;
+    top: calc(100% + .55rem);
+    right: 0;
+    z-index: 201;
+    width: 14rem;
+    padding: .35rem;
+    background: var(--dark-card);
+    border: 1px solid var(--dark-border-2);
+    border-top: 2px solid var(--ember-2);
+    box-shadow: 0 12px 32px var(--shadow);
+  }
+  button {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    width: 100%;
+    padding: .5rem .65rem;
+    color: var(--text-secondary);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    font-weight: 600;
+    font-size: .9rem;
+  }
+  button:hover, button[aria-pressed="true"] { background: var(--dark-card-2); color: var(--ember-3); }
+  small { display: block; color: var(--text-muted); font-weight: 400; }
+  .check { margin-left: auto; }
+  button:not([aria-pressed="true"]) .check { visibility: hidden; }
+  @media (max-width: 1200px) {
+    .theme-picker { margin-left: auto; }
+  }
+  @media (max-width: 768px) {
+    .theme-picker { margin-left: 0; }
+  }
+</style>

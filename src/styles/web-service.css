@@ -1,5 +1,5 @@
 .web-service-hero {
-  background: radial-gradient(ellipse at 82% 3%, #502410 0%, transparent 68%);
+  background: radial-gradient(ellipse at 82% 3%, var(--hero-glow) 0%, transparent 68%);
 }
 
 .web-service-hero .page-title {

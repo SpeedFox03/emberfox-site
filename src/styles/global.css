@@ -1,5 +1,6 @@
 
 :root {
+  color-scheme: dark;
   --ember-1: #FF4500;
   --ember-2: #FF6B00;
   --ember-3: #FF8C00;
@@ -16,6 +17,72 @@
   --gradient-fire: linear-gradient(135deg, #FF4500, #FF8C00, #FFB830);
   --gradient-fire-h: linear-gradient(90deg, #FF4500, #FF8C00, #FFB830);
   --gradient-dark: linear-gradient(180deg, #1A130F 0%, #15110D 100%);
+  --gradient-text: var(--gradient-fire);
+  --gradient-title: var(--gradient-fire);
+  --field-border: var(--dark-border);
+  --button-border: rgba(255, 140, 0, 0.35);
+  --hero-glow: #502410;
+  --mobile-glow: #401f13;
+  --shadow: #0006;
+  --panel-shadow: #000a;
+  --field-error: #ff9b90;
+  --error: #fca5a5;
+  --success: #86efac;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --dark-bg: #fff9f1;
+  --dark-card: #fffdf9;
+  --dark-card-2: #ffeedc;
+  --dark-border: #e7d3bf;
+  --dark-border-2: #d6af8a;
+  --text-primary: #27170e;
+  --text-secondary: #513c30;
+  --text-muted: #705b4d;
+  --ember-1: #c53700;
+  --ember-2: #bb4400;
+  --ember-3: #a63c00;
+  --ember-4: #a34700;
+  --ember-gold: #945000;
+  /* L'orange vif reste sur les boutons et les filets, le cuivre sur le texte. */
+  --gradient-text: linear-gradient(125deg, #ad2c00, #a63c00 55%, #934700);
+  --gradient-title: linear-gradient(125deg, #bb3000, #bd4900 55%, #a95400);
+  --field-border: #9f7657;
+  --button-border: #b55a20;
+  --hero-glow: #ffdcba;
+  --mobile-glow: #ffdfc5;
+  --shadow: #6a2c001f;
+  --panel-shadow: #6a2c0029;
+  --field-error: #ab251c;
+  --error: #a22119;
+  --success: #116633;
+}
+
+/* Un bord diffus laisse les textes lisibles de chaque côté du changement de thème. */
+@property --theme-radius {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes theme-reveal {
+  from { --theme-radius: -90px; }
+  to { --theme-radius: hypot(100vw, 100vh); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:active-view-transition * { transition: none !important; }
+  ::view-transition-old(root), ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(root) {
+    mask-image: radial-gradient(circle at var(--theme-x) var(--theme-y),
+      black var(--theme-radius), transparent calc(var(--theme-radius) + 90px));
+    animation: theme-reveal .8s cubic-bezier(.45, 0, .4, 1) both;
+  }
+  .theme-fade :is(body, nav, .card, .dash-card, header, section, footer, button, input, textarea, select, p, a, h1, h2, h3) {
+    transition: background-color .45s, color .45s, border-color .45s;
+  }
 }
 
 *, *::before, *::after {
@@ -58,11 +125,12 @@ h1, h2, h3 { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.05em; line
 
 /* Fire gradient text */
 .fire-text {
-  background: var(--gradient-fire);
+  background-image: var(--gradient-text);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
+:is(h1, h2, h3) .fire-text { background-image: var(--gradient-title); }
 
 /* Noise overlay */
 body::before {
@@ -117,7 +185,7 @@ body::before {
   font-size: 1.1rem;
   letter-spacing: 0.1em;
   text-decoration: none;
-  border: 1px solid rgba(255, 140, 0, 0.35);
+  border: 1px solid var(--button-border);
   cursor: pointer;
   clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
   transition: background 0.2s, color 0.2s, border-color 0.2s;
@@ -187,7 +255,7 @@ body::before {
 .card:hover {
   border-color: rgba(255, 69, 0, 0.4);
   transform: translateY(-4px);
-  box-shadow: 0 16px 40px rgba(0,0,0,0.4), 0 0 40px rgba(255,69,0,0.06);
+  box-shadow: 0 16px 40px var(--shadow), 0 0 40px rgba(255,69,0,0.06);
 }
 .card::before {
   content: '';
@@ -343,7 +411,7 @@ a.btn-fire, a.btn-outline { min-height: 44px; }
 :focus-visible { outline: 2px solid var(--ember-3) !important; outline-offset: 4px; }
 section[id], h2[id] { scroll-margin-top: 7rem; }
 .form-reassurance { color: var(--text-secondary); font-size: .88rem; line-height: 1.7; }
-.field-error { display: block; color: #ff9b90; font-size: .875rem; line-height: 1.5; }
+.field-error { display: block; color: var(--field-error); font-size: .875rem; line-height: 1.5; }
 @media (max-width: 768px) {
   .hero-orb { filter: blur(35px) !important; }
   .cursor-glow { display: none !important; }
