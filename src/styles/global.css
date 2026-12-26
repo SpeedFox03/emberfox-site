@@ -80,8 +80,12 @@
       black var(--theme-radius), transparent calc(var(--theme-radius) + 90px));
     animation: theme-reveal .8s cubic-bezier(.45, 0, .4, 1) both;
   }
-  .theme-fade :is(body, nav, .card, .dash-card, header, section, footer, button, input, textarea, select, p, a, h1, h2, h3) {
-    transition: background-color .45s, color .45s, border-color .45s;
+  /* Basculer le texte à mi-parcours pour éviter le gris sur gris. */
+  .theme-fade body, .theme-fade body * {
+    transition: background-color .4s ease-in-out, border-color .4s, color 0s .2s !important;
+  }
+  .theme-fade body .fire-text {
+    transition: background-image .4s linear allow-discrete !important;
   }
 }
 

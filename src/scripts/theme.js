@@ -4,6 +4,7 @@
   const root = document.documentElement;
   let mode = 'auto';
   let timer;
+  let fadeTimer;
 
   // Lever et coucher à Ciney en UTC, sans dépendre du fuseau du navigateur.
   // https://www.gml.noaa.gov/grad/solcalc/solareqns.PDF
@@ -41,10 +42,14 @@
       return;
     }
 
-    if (!document.startViewTransition) {
+    // Sur mobile, la capture de la page peut être décalée par les barres du navigateur.
+    // Animer les couleurs sur les éléments en place garde la navigation fixe.
+    const mobile = matchMedia('(max-width: 768px)').matches || matchMedia('(pointer: coarse)').matches;
+    if (!document.startViewTransition || mobile) {
+      clearTimeout(fadeTimer);
       root.classList.add('theme-fade');
       update();
-      setTimeout(() => root.classList.remove('theme-fade'), 500);
+      fadeTimer = setTimeout(() => root.classList.remove('theme-fade'), 500);
       return;
     }
 
@@ -86,7 +91,7 @@
           else localStorage.setItem(key, mode);
         } catch { /* Le thème reste utilisable sur cette page. */ }
         picker.open = false;
-        picker.querySelector('summary').focus();
+        picker.querySelector('summary').focus({ preventScroll: true });
         apply();
       });
     }

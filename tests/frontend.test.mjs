@@ -89,6 +89,28 @@ test('theme override survives navigation and returning to automatic clears it', 
   assert.equal(animations, 3);
   assert.equal(window.localStorage.getItem('enkotech-theme'), null);
 });
+test('mobile theme changes animate in place for manual selection and sunset', t => {
+  const window = setup(t);
+  window.happyDOM.setViewport({ width: 433, height: 847 });
+  let now = Date.parse('2026-06-21T12:00Z');
+  window.Date.now = () => now;
+  const { document } = window;
+  let snapshots = 0;
+  document.startViewTransition = update => { snapshots++; update(); };
+  const state = runTheme(window);
+  const root = document.documentElement;
+  assert.equal(state.theme, 'light');
+  assert.ok(!root.classList.contains('theme-fade'));
+  document.querySelector('[data-theme-choice="dark"]').click();
+  assert.equal(state.theme, 'dark');
+  assert.ok(root.classList.contains('theme-fade'));
+  document.querySelector('[data-theme-choice="auto"]').click();
+  assert.equal(state.theme, 'light');
+  now = Date.parse('2026-06-21T21:00Z');
+  document.dispatchEvent(new window.Event('visibilitychange'));
+  assert.equal(state.theme, 'dark');
+  assert.equal(snapshots, 0);
+});
 test('theme can be changed even with storage disabled', t => {
   const window = setup(t);
   window.Date.now = () => Date.parse('2026-06-21T22:00Z');
